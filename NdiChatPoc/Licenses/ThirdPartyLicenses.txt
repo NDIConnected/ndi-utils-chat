@@ -1,0 +1,10 @@
+Third-Party Notices - NDI Chat
+------------------------------
+
+- .NET 8 Runtime & WPF: MIT License
+  https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
+
+- NDI SDK (Processing.NDI.Lib.x64.dll):
+  Subject to Vizrt AB license terms provided with the SDK.
+
+- Icons/branding: provided by project owner.

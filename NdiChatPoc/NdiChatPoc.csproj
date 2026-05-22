@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <LangVersion>preview</LangVersion>
+    <ApplicationIcon>Resources\ndi-chat.ico</ApplicationIcon>
+    <Version>1.2.0</Version>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <FileVersion>1.2.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NdiChat.Core\NdiChat.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\ndi_logo.png" />
+    <Resource Include="Resources\chat-icon.png" />
+    <Resource Include="Resources\ndi-chat.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\native\Processing.NDI.Lib.x64.dll" Condition="Exists('..\native\Processing.NDI.Lib.x64.dll')">
+      <Link>Processing.NDI.Lib.x64.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

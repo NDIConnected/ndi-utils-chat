@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>NdiChat.Core</RootNamespace>
+    <Version>1.2.0</Version>
+    <Description>CHAT over NDI v1.0 — models, XML serializer, routing helpers.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,17 @@
+# Build
+**/bin/
+**/obj/
+**/.vs/
+*.user
+*.suo
+
+# Publish / installer output
+NdiChatPoc/publish_win_x64/
+NdiChatPoc/NDI-CHAT-Setup*.exe
+
+# NDI SDK binary (install locally - see native/README.md)
+native/Processing.NDI.Lib.x64.dll
+
+# OS
+Thumbs.db
+Desktop.ini
