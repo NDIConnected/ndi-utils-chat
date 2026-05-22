@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using NdiChat.Core;
 using NdiChat.Core.Models;
 using NdiChatPoc.Services;
@@ -27,6 +28,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private NdiChatSenderHub? _sender;
     private NdiChatReceiverClient? _receiver;
+    private readonly Ndi6DiscoveryService _ndi6;
+    private DispatcherTimer? _remoteReceiverTimer;
     private AppMode _selectedMode = AppMode.Sender;
     private string _participantId = "hub";
     private string _ndiSourceName = "hub";
@@ -43,23 +46,30 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ObservableCollection<NdiSource> Sources { get; } = new();
     public ObservableCollection<ChatLineViewModel> ChatLines { get; } = new();
     public ObservableCollection<string> Diagnostics { get; } = new();
+    public ObservableCollection<RemoteReceiverViewModel> RemoteReceivers { get; } = new();
 
     public ICommand StartCommand { get; }
     public ICommand SendCommand { get; }
     public ICommand RefreshSourcesCommand { get; }
+    public ICommand RefreshRemoteReceiversCommand { get; }
+    public ICommand RemoteConnectCommand { get; }
     public ICommand CopyDiagnosticsCommand { get; }
     public ICommand ClearDiagnosticsCommand { get; }
 
     public MainViewModel()
     {
+        _ndi6 = new Ndi6DiscoveryService(LogDebug);
         _settings = AppSettings.Load(ProfileNameForMode(_selectedMode));
         StartCommand = new RelayCommand(_ => Start(), _ => CanStart());
         SendCommand = new RelayCommand(_ => Send(), _ => CanSend());
         RefreshSourcesCommand = new RelayCommand(_ => RefreshSources(), _ => IsReceiverMode && IsConfigEditable);
+        RefreshRemoteReceiversCommand = new RelayCommand(_ => RefreshRemoteReceivers(), _ => CanRefreshRemoteReceivers());
+        RemoteConnectCommand = new RelayCommand(_ => SendRemoteConnect(), _ => CanSendRemoteConnect());
         CopyDiagnosticsCommand = new RelayCommand(_ => CopyDiagnostics(), _ => Diagnostics.Count > 0);
         ClearDiagnosticsCommand = new RelayCommand(_ => ClearDiagnostics(), _ => Diagnostics.Count > 0);
         ApplySettings();
         RefreshSources();
+        LogNdiRuntimeInfo();
     }
 
     public int SelectedTabIndex
@@ -111,7 +121,85 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    public string AboutText => $"{AppInfo.ProductName} {AppInfo.Version} — CHAT over NDI spec {AppInfo.SpecVersion}";
+    public string AboutText =>
+        $"{AppInfo.ProductName} {AppInfo.Version} — CHAT over NDI spec {AppInfo.SpecVersion}\nNDI SDK: {NdiSdkVersionLabel}";
+
+    public bool IsNdi6Supported => Ndi6DiscoveryService.IsSupported;
+
+    public string NdiSdkVersionLabel => NdiInterop.SdkVersion ?? "n/a";
+
+    public string Ndi6StatusText => IsNdi6Supported
+        ? "NDI 6.3 advertiser / receiver commands available"
+        : "NDI 6 APIs not found (use Processing.NDI.Lib x64 6.x in native/)";
+
+    public bool ShowNdi6Options => IsNdi6Supported;
+
+    public bool ShowRemoteReceiverPanel => !IsReceiverMode && ShowNdi6Options;
+
+    public string NdiDiscoveryServerUrl
+    {
+        get => _global.NdiDiscoveryServerUrl ?? string.Empty;
+        set
+        {
+            var normalized = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            if (string.Equals(_global.NdiDiscoveryServerUrl, normalized, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _global.NdiDiscoveryServerUrl = normalized;
+            _global.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool EnableNdi6Discovery
+    {
+        get => _global.EnableNdi6Discovery;
+        set
+        {
+            if (_global.EnableNdi6Discovery == value)
+            {
+                return;
+            }
+
+            _global.EnableNdi6Discovery = value;
+            _global.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ShowRemoteReceiverPanel));
+            RaiseCanExecuteChanged();
+        }
+    }
+
+    public bool AllowNdi6RemoteConnect
+    {
+        get => _global.AllowNdi6RemoteConnect;
+        set
+        {
+            if (_global.AllowNdi6RemoteConnect == value)
+            {
+                return;
+            }
+
+            _global.AllowNdi6RemoteConnect = value;
+            _global.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    private RemoteReceiverViewModel? _selectedRemoteReceiver;
+
+    public RemoteReceiverViewModel? SelectedRemoteReceiver
+    {
+        get => _selectedRemoteReceiver;
+        set
+        {
+            if (SetField(ref _selectedRemoteReceiver, value))
+            {
+                RaiseCanExecuteChanged();
+            }
+        }
+    }
 
     public AppMode SelectedMode
     {
@@ -294,13 +382,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         if (SelectedMode == AppMode.Sender)
         {
             var ndiName = string.IsNullOrWhiteSpace(NdiSourceName) ? ParticipantId : NdiSourceName;
-            _sender = new NdiChatSenderHub(_serializer, LogDebug);
+            _sender = new NdiChatSenderHub(_serializer, LogDebug, _ndi6, BuildNdi6Options());
             if (_sender.Start(ndiName))
             {
                 _sender.SessionReceived += OnSessionReceived;
                 IsStarted = true;
                 Log($"Sender started as NDI source \"{ndiName}\".", debug: false);
                 PersistSettings();
+                StartRemoteReceiverPolling();
+                RefreshRemoteReceivers();
             }
         }
         else
@@ -311,9 +401,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 return false;
             }
 
-            _receiver = new NdiChatReceiverClient(_serializer, LogDebug);
+            _receiver = new NdiChatReceiverClient(_serializer, LogDebug, _ndi6, BuildNdi6Options());
             _receiver.SessionReceived += OnSessionReceived;
             _receiver.ConnectionLost += OnReceiverConnectionLost;
+            _receiver.RemoteSourceChanged += OnRemoteSourceChanged;
             if (_receiver.Connect(SelectedSource.Value))
             {
                 IsStarted = true;
@@ -332,9 +423,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void Stop()
     {
+        StopRemoteReceiverPolling();
         if (_receiver is not null)
         {
             _receiver.ConnectionLost -= OnReceiverConnectionLost;
+            _receiver.RemoteSourceChanged -= OnRemoteSourceChanged;
         }
 
         _sender?.Dispose();
@@ -343,7 +436,104 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _receiver = null;
         IsStarted = false;
         IsConnectionHealthy = true;
+        RunOnUi(RemoteReceivers.Clear);
     }
+
+    private Ndi6Options BuildNdi6Options() => new()
+    {
+        DiscoveryServerUrl = string.IsNullOrWhiteSpace(NdiDiscoveryServerUrl) ? null : NdiDiscoveryServerUrl,
+        EnableSendAdvertiser = EnableNdi6Discovery,
+        EnableRecvAdvertiser = EnableNdi6Discovery,
+        EnableRecvListener = EnableNdi6Discovery && !IsReceiverMode,
+        AllowRemoteConnect = AllowNdi6RemoteConnect,
+        ReceiverInputGroupName = ParticipantId
+    };
+
+    private void LogNdiRuntimeInfo()
+    {
+        if (!NdiInterop.Initialize())
+        {
+            Log("NDI runtime not loaded (see native/ folder).", debug: false);
+            return;
+        }
+
+        Log($"NDI SDK {NdiSdkVersionLabel}. {Ndi6StatusText}", debug: false);
+    }
+
+    private void RefreshRemoteReceivers()
+    {
+        if (!IsStarted || IsReceiverMode || !EnableNdi6Discovery || !IsNdi6Supported)
+        {
+            return;
+        }
+
+        var receivers = _ndi6.RefreshRemoteReceivers();
+        RunOnUi(() =>
+        {
+            RemoteReceivers.Clear();
+            foreach (var r in receivers)
+            {
+                RemoteReceivers.Add(new RemoteReceiverViewModel(r.Uuid, r.Name, r.InputGroup, r.SupportsConnectCommand));
+            }
+
+            if (RemoteReceivers.Count > 0 && SelectedRemoteReceiver is null)
+            {
+                SelectedRemoteReceiver = RemoteReceivers[0];
+            }
+
+            Log($"NDI 6: {RemoteReceivers.Count} remote receiver(s) on Discovery Server.", debug: true);
+            RaiseCanExecuteChanged();
+        });
+    }
+
+    private void SendRemoteConnect()
+    {
+        if (SelectedRemoteReceiver is null)
+        {
+            return;
+        }
+
+        var hubSource = string.IsNullOrWhiteSpace(NdiSourceName) ? ParticipantId : NdiSourceName;
+        _ndi6.SendRemoteConnectCommand(SelectedRemoteReceiver.Uuid, hubSource);
+    }
+
+    private void OnRemoteSourceChanged(string sourceName)
+    {
+        RunOnUi(() =>
+        {
+            Log($"Receiver remotely connected to \"{sourceName}\".", debug: false);
+            var match = Sources.FirstOrDefault(s =>
+                string.Equals(s.Name, sourceName, StringComparison.OrdinalIgnoreCase));
+            if (match.Name is not null)
+            {
+                SelectedSource = match;
+            }
+
+            IsConnectionHealthy = true;
+            OnPropertyChanged(nameof(StatusLine));
+        });
+    }
+
+    private void StartRemoteReceiverPolling()
+    {
+        StopRemoteReceiverPolling();
+        _remoteReceiverTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        _remoteReceiverTimer.Tick += (_, _) => RefreshRemoteReceivers();
+        _remoteReceiverTimer.Start();
+    }
+
+    private void StopRemoteReceiverPolling()
+    {
+        _remoteReceiverTimer?.Stop();
+        _remoteReceiverTimer = null;
+    }
+
+    private bool CanRefreshRemoteReceivers() =>
+        IsStarted && !IsReceiverMode && EnableNdi6Discovery && IsNdi6Supported;
+
+    private bool CanSendRemoteConnect() =>
+        CanRefreshRemoteReceivers()
+        && SelectedRemoteReceiver is { SupportsConnect: true };
 
     private void OnReceiverConnectionLost()
     {
@@ -507,6 +697,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             (StartCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (SendCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (RefreshSourcesCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            (RefreshRemoteReceiversCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            (RemoteConnectCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (CopyDiagnosticsCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (ClearDiagnosticsCommand as RelayCommand)?.RaiseCanExecuteChanged();
         });
@@ -572,7 +764,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    public void Dispose() => Stop();
+    public void Dispose()
+    {
+        Stop();
+        _ndi6.Dispose();
+    }
 
     private void CopyDiagnostics()
     {

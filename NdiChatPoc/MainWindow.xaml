@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         Title="NDI Chat"
         Icon="pack://application:,,,/Resources/ndi-chat.ico"
-        Height="530"
+        Height="580"
         Width="960"
         MinHeight="400"
         MinWidth="420"
@@ -17,6 +17,7 @@
         FontFamily="Segoe UI"
         FontSize="11">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <SolidColorBrush x:Key="NdiBlueBrush" Color="#2E32A9"/>
         <SolidColorBrush x:Key="PanelBrush" Color="#2D2D30"/>
         <SolidColorBrush x:Key="SurfaceBrush" Color="#1A1A1A"/>
@@ -444,6 +445,11 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -461,7 +467,7 @@
                                  IsEnabled="{Binding IsConfigEditable}"
                                  Margin="{StaticResource FormColumnGap}"
                                  Text="{Binding SessionId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <Button Grid.Row="1" Grid.Column="2" Grid.RowSpan="3"
+                        <Button Grid.Row="1" Grid.Column="2" Grid.RowSpan="9"
                                 Content="{Binding StartButtonLabel}"
                                 Command="{Binding StartCommand}"
                                 Style="{StaticResource StartButtonStyle}"
@@ -474,11 +480,56 @@
                                  IsEnabled="{Binding IsConfigEditable}"
                                  ToolTip="Name visible on the NDI network for this hub"
                                  Text="{Binding NdiSourceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                                   Text="NDI Discovery Server (6.x)" Style="{StaticResource LabelStyle}"
+                                   Margin="0,6,0,0"
+                                   Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"/>
+                        <TextBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
+                                 Style="{StaticResource FieldTextBox}"
+                                 IsEnabled="{Binding IsConfigEditable}"
+                                 Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
+                                 ToolTip="e.g. 127.0.0.1:5959 — required for Send/Recv Advertiser and receiver commands"
+                                 Text="{Binding NdiDiscoveryServerUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <CheckBox Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2"
+                                  Content="NDI 6 discovery (advertiser + remote receivers)"
+                                  Foreground="#C8C8C8"
+                                  Margin="0,4,0,0"
+                                  IsEnabled="{Binding IsConfigEditable}"
+                                  Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
+                                  IsChecked="{Binding EnableNdi6Discovery, Mode=TwoWay}"/>
+                        <TextBlock Grid.Row="7" Grid.Column="0"
+                                   Text="Remote receivers (Recv Listener)" Style="{StaticResource LabelStyle}"
+                                   Margin="0,4,0,0"
+                                   Visibility="{Binding ShowRemoteReceiverPanel, Converter={StaticResource BoolToVis}}"/>
+                        <ComboBox Grid.Row="8" Grid.Column="0"
+                                  Style="{StaticResource FieldComboBox}"
+                                  Visibility="{Binding ShowRemoteReceiverPanel, Converter={StaticResource BoolToVis}}"
+                                  ItemsSource="{Binding RemoteReceivers}"
+                                  SelectedItem="{Binding SelectedRemoteReceiver, Mode=TwoWay}"
+                                  DisplayMemberPath="DisplayName"/>
+                        <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal"
+                                    Margin="{StaticResource FormColumnGap}"
+                                    Visibility="{Binding ShowRemoteReceiverPanel, Converter={StaticResource BoolToVis}}">
+                            <Button Content="Refresh"
+                                    Command="{Binding RefreshRemoteReceiversCommand}"
+                                    Style="{StaticResource ActionButton}"
+                                    MinWidth="64"/>
+                            <Button Content="Connect"
+                                    Command="{Binding RemoteConnectCommand}"
+                                    Style="{StaticResource ActionButton}"
+                                    MinWidth="64"
+                                    Margin="6,0,0,0"
+                                    ToolTip="NDIlib_recv_listener_send_connect — point remote receiver at this hub"/>
+                        </StackPanel>
                     </Grid>
                 </TabItem>
                 <TabItem Header="Receiver (Client)" IsEnabled="{Binding IsReceiverTabEnabled}">
                     <Grid Margin="0,2,0,0">
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -502,7 +553,7 @@
                                  IsEnabled="{Binding IsConfigEditable}"
                                  Margin="{StaticResource FormColumnGap}"
                                  Text="{Binding SessionId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <Button Grid.Row="1" Grid.Column="2" Grid.RowSpan="3"
+                        <Button Grid.Row="1" Grid.Column="2" Grid.RowSpan="8"
                                 Content="{Binding StartButtonLabel}"
                                 Command="{Binding StartCommand}"
                                 Style="{StaticResource StartButtonStyle}"
@@ -522,6 +573,30 @@
                                 Command="{Binding RefreshSourcesCommand}"
                                 Style="{StaticResource ActionButton}"
                                 Margin="{StaticResource FormColumnGap}"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0"
+                                   Text="NDI Discovery Server (6.x)" Style="{StaticResource LabelStyle}"
+                                   Margin="0,6,0,0"
+                                   Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"/>
+                        <TextBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
+                                 Style="{StaticResource FieldTextBox}"
+                                 IsEnabled="{Binding IsConfigEditable}"
+                                 Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
+                                 ToolTip="Discovery Server URL (port 5959 default)"
+                                 Text="{Binding NdiDiscoveryServerUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <CheckBox Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2"
+                                  Content="NDI 6 Recv Advertiser (Discovery Server)"
+                                  Foreground="#C8C8C8"
+                                  Margin="0,4,0,0"
+                                  IsEnabled="{Binding IsConfigEditable}"
+                                  Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
+                                  IsChecked="{Binding EnableNdi6Discovery, Mode=TwoWay}"/>
+                        <CheckBox Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2"
+                                  Content="Allow remote connect commands (allow_controlling)"
+                                  Foreground="#C8C8C8"
+                                  Margin="0,2,0,0"
+                                  IsEnabled="{Binding IsConfigEditable}"
+                                  Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
+                                  IsChecked="{Binding AllowNdi6RemoteConnect, Mode=TwoWay}"/>
                     </Grid>
                 </TabItem>
             </TabControl>
@@ -567,7 +642,7 @@
                 <TextBox x:Name="MessageTextBox"
                          Grid.Column="0"
                          Text="{Binding MessageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="@recipient per messaggio diretto; Invio invia, Shift+Invio nuova riga"
+                         ToolTip="@recipient for directed message; Enter sends, Shift+Enter new line"
                          Style="{StaticResource MessageFieldTextBox}"
                          FontFamily="Consolas"
                          PreviewKeyDown="MessageTextBox_OnPreviewKeyDown"/>

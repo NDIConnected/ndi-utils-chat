@@ -22,7 +22,10 @@ ArchitecturesInstallIn64BitMode=x64
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
+; Application publish output (run scripts\publish.ps1 or build-installer.ps1 first)
 Source: "publish_win_x64\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+; NDI SDK runtime (required; copied into publish_win_x64 by scripts\publish.ps1)
+Source: "publish_win_x64\Processing.NDI.Lib.x64.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Resources\ndi-chat.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Licenses\*"; DestDir: "{app}\Licenses"; Flags: recursesubdirs ignoreversion
 

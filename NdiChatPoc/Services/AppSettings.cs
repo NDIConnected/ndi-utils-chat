@@ -61,6 +61,9 @@ public sealed class GlobalAppSettings
     public double? WindowWidth { get; set; }
     public double? WindowHeight { get; set; }
     public bool EnableDebugLogging { get; set; }
+    public string? NdiDiscoveryServerUrl { get; set; }
+    public bool EnableNdi6Discovery { get; set; } = true;
+    public bool AllowNdi6RemoteConnect { get; set; } = true;
 
     private static string SettingsFilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NdiChatPoc", "global.json");

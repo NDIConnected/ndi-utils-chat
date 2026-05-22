@@ -1,36 +1,36 @@
 # CHAT over NDI
 
-**Standard di metadati XML v1.0** per messaggistica testuale bidirezionale su flussi **NDI metadata**.
+**XML metadata standard v1.0** for bidirectional text messaging over **NDI metadata** streams.
 
-L’applicazione desktop in questo repository (**NDI Chat 1.2**) è una **reference implementation**: serve a dimostrare che lo standard funziona in rete reale, non è il prodotto finale. Qualsiasi altro software NDI può implementare lo stesso XML senza dipendere da questa app.
+The desktop app in this repository (**NDI Chat 1.2**) is a **reference implementation**: it proves the standard works on a real network; it is not the final product. Any NDI-capable software can implement the same XML without depending on this app.
 
-| Documento | Contenuto |
-|-----------|-----------|
-| **[CHAT-over-NDI-v1.0.md](CHAT-over-NDI-v1.0.md)** | Specifica completa (normativa) |
-| **[CHAT-over-NDI-v1.0.pdf](CHAT-over-NDI-v1.0.pdf)** | Stessa specifica in PDF |
-| **NdiChat.Core/** | Libreria .NET riusabile (serializzazione, filtri, dedup) |
-| **NdiChatPoc/** | App WPF dimostrativa |
-
----
-
-## Perché questo standard
-
-In produzione broadcast servono spesso canali testuali leggeri tra postazioni (regia, replay, grafica, automation) che già usano **NDI** per video. Invece di aggiungere un protocollo parallelo, CHAT over NDI:
-
-- riusa il **canale metadata** già presente in ogni sorgente NDI;
-- resta **agnostico** rispetto al vendor (solo XML concordato);
-- supporta **più partecipanti** e sessioni logiche distinte;
-- lascia a ogni endpoint la scelta di UI (chat, log, overlay, automazione).
-
-NDI trasporta byte; il significato “chat” è definito dal root `type="chat"`.
+| Document | Contents |
+|----------|----------|
+| **[CHAT-over-NDI-v1.0.md](CHAT-over-NDI-v1.0.md)** | Full normative specification |
+| **[CHAT-over-NDI-v1.0.pdf](CHAT-over-NDI-v1.0.pdf)** | Same specification (PDF) |
+| **NdiChat.Core/** | Reusable .NET library (serialization, filters, dedup) |
+| **NdiChatPoc/** | WPF demo application |
 
 ---
 
-## Formato metadati (v1.0)
+## Why this standard
+
+Broadcast production often needs lightweight text channels between stations (director, replay, graphics, automation) that already use **NDI** for video. Instead of adding a parallel protocol, CHAT over NDI:
+
+- reuses the **metadata channel** already present on every NDI source;
+- stays **vendor-agnostic** (agreed XML only);
+- supports **multiple participants** and logical sessions;
+- leaves UI choices to each endpoint (chat, log, overlay, automation).
+
+NDI carries bytes; the “chat” meaning is defined by the root `type="chat"`.
+
+---
+
+## Metadata format (v1.0)
 
 ### Root
 
-Ogni frame metadata NDI che porta CHAT contiene **un solo** elemento radice, **senza** prolog XML:
+Each NDI metadata frame carrying CHAT contains **one** root element, **without** an XML prolog:
 
 ```xml
 <ndi_metadata type="chat" version="1.0">
@@ -39,8 +39,8 @@ Ogni frame metadata NDI che porta CHAT contiene **un solo** elemento radice, **s
       <MessageId>msg_1001</MessageId>
       <SenderId>director_room</SenderId>
       <MessageType>text</MessageType>
-      <Text>Pronti su CAM 3?</Text>
-      <Lang>it</Lang>
+      <Text>Ready on CAM 3?</Text>
+      <Lang>en</Lang>
       <Format>plain</Format>
       <Priority>normal</Priority>
       <TimestampUtc>2025-12-06T10:15:30.123Z</TimestampUtc>
@@ -49,53 +49,53 @@ Ogni frame metadata NDI che porta CHAT contiene **un solo** elemento radice, **s
 </ndi_metadata>
 ```
 
-| Attributo / elemento | Ruolo |
-|---------------------|--------|
-| `ndi_metadata@type` | Deve essere `chat`. Altri `type` vanno ignorati. |
-| `ndi_metadata@version` | Versione schema (oggi `1.0`). |
-| `Session@id` | Identificatore conversazione (es. `session_control_room`). |
-| `Session@scope` | `point_to_point`, `group`, `broadcast` (semantica consigliata). |
-| `Message` | Un evento chat (testo, system, typing, ack, …). |
+| Attribute / element | Role |
+|---------------------|------|
+| `ndi_metadata@type` | Must be `chat`. Other `type` values are ignored. |
+| `ndi_metadata@version` | Schema version (currently `1.0`). |
+| `Session@id` | Conversation identifier (e.g. `session_control_room`). |
+| `Session@scope` | `point_to_point`, `group`, `broadcast` (recommended semantics). |
+| `Message` | One chat event (text, system, typing, ack, …). |
 
-### Elementi messaggio (principali)
+### Message elements (main)
 
-| Elemento | Obbligatorio | Descrizione |
-|----------|--------------|-------------|
-| `MessageId` | Consigliato | ID univoco nella sessione (dedup, thread, ack). |
-| `SenderId` | Consigliato | Identità logica del partecipante (`director_room`, `replay_room`, …). |
-| `MessageType` | Consigliato | `text`, `system`, `typing`, `ack`, … |
-| `Text` | Per `text` | Contenuto UTF-8 (messaggi brevi). |
-| `Lang` | Opzionale | BCP 47 (`it`, `en`, …). |
-| `Format` | Opzionale | `plain`, `markdown`, `html`. |
-| `Priority` | Opzionale | `low`, `normal`, `high`, `critical`. |
-| `InReplyTo` | Opzionale | `MessageId` del messaggio a cui si risponde. |
-| `TimestampUtc` | Consigliato | ISO 8601 UTC con suffisso `Z`. |
-| `To` | Opzionale | Destinatario/i (`B` o `B,C`) per hint di routing. |
+| Element | Required | Description |
+|---------|----------|-------------|
+| `MessageId` | Recommended | Unique ID in the session (dedup, threads, ack). |
+| `SenderId` | Recommended | Logical participant (`director_room`, `replay_room`, …). |
+| `MessageType` | Recommended | `text`, `system`, `typing`, `ack`, … |
+| `Text` | For `text` | UTF-8 content (short messages). |
+| `Lang` | Optional | BCP 47 (`en`, `it`, …). |
+| `Format` | Optional | `plain`, `markdown`, `html`. |
+| `Priority` | Optional | `low`, `normal`, `high`, `critical`. |
+| `InReplyTo` | Optional | `MessageId` of the message being replied to. |
+| `TimestampUtc` | Recommended | ISO 8601 UTC with `Z` suffix. |
+| `To` | Optional | Recipient(s) (`B` or `B,C`) for routing hints. |
 
-Messaggio diretto (unicast logico):
+Directed message (logical unicast):
 
 ```xml
 <Message>
   <MessageId>msg_2001</MessageId>
   <SenderId>A</SenderId>
   <MessageType>text</MessageType>
-  <Text>@B pronti per il prossimo take?</Text>
+  <Text>@B ready for the next take?</Text>
   <To>B</To>
   <TimestampUtc>2025-12-06T11:30:00.000Z</TimestampUtc>
 </Message>
 ```
 
-Più messaggi nella stessa sessione possono stare nello **stesso frame** (batch). Più `Session` nello stesso frame sono ammesse per canali distinti.
+Multiple messages in the same session may share **one frame** (batch). Multiple `Session` elements in one frame are allowed for distinct channels.
 
-Dettagli, pattern d’uso e estensibilità: **[CHAT-over-NDI-v1.0.md](CHAT-over-NDI-v1.0.md)**.
+Details, usage patterns, and extensibility: **[CHAT-over-NDI-v1.0.md](CHAT-over-NDI-v1.0.md)**.
 
 ---
 
-## Come viaggia su NDI
+## How it travels on NDI
 
 ```mermaid
 flowchart LR
-  subgraph hub [Sorgente NDI Hub]
+  subgraph hub [NDI Hub Source]
     S[NDI Sender]
     S -->|metadata downstream| R1[Receiver 1]
     S -->|metadata downstream| R2[Receiver 2]
@@ -104,117 +104,141 @@ flowchart LR
   end
 ```
 
-1. Un endpoint pubblica una **sorgente NDI** (tipicamente l’hub di produzione).
-2. I client si **connettono come receiver** a quella sorgente.
-3. I messaggi CHAT sono frame **metadata** (non video/audio):
-   - **Downstream**: hub → tutti i receiver (broadcast del metadata).
-   - **Upstream**: un receiver → hub (`SendMetadata` lato receiver), poi l’hub può **ribroadcastare** downstream.
+1. An endpoint publishes an **NDI source** (typically the production hub).
+2. Clients **connect as receivers** to that source.
+3. CHAT messages are **metadata** frames (not video/audio):
+   - **Downstream**: hub → all receivers (metadata broadcast).
+   - **Upstream**: receiver → hub (`SendMetadata` on the receiver), then the hub may **rebroadcast** downstream.
 
-Lo standard non impone un hub: due implementazioni possono scambiarsi metadata in altre topologie, ma il modello hub + ribroadcast è il più semplice per chat multi‑postazione.
+The standard does not require a hub: two implementations can exchange metadata in other topologies, but hub + rebroadcast is the simplest multi-station chat model.
 
 ---
 
-## Logica della reference implementation (NDI Chat)
+## Reference implementation logic (NDI Chat)
 
-L’app dimostra tre concetti dello standard:
+The app demonstrates three standard concepts:
 
-1. **Serializzazione XML** conforme (`NdiChat.Core` → `ChatMetadataSerializer`).
-2. **Session + SenderId + To** per filtrare cosa mostrare in UI.
-3. **Hub** che unisce downstream e upstream sullo stesso nome sorgente NDI.
+1. **Conformant XML serialization** (`NdiChat.Core` → `ChatMetadataSerializer`).
+2. **Session + SenderId + To** to filter what the UI shows.
+3. **Hub** that merges downstream and upstream on the same NDI source name.
 
-### Ruoli nell’app
+### Roles in the app
 
-| Modalità | Ruolo NDI | Comportamento |
-|--------|-----------|----------------|
-| **Sender (Hub)** | Crea sorgente `NdiSourceName` | Invia metadata downstream; legge upstream; **ribroadcasta** ogni XML chat ricevuto. |
-| **Receiver (Client)** | Si connette a sorgente esistente | Legge downstream; invia risposte **upstream** verso l’hub. |
+| Mode | NDI role | Behavior |
+|------|----------|----------|
+| **Sender (Hub)** | Creates source `NdiSourceName` | Sends metadata downstream; reads upstream; **rebroadcasts** every chat XML received. |
+| **Receiver (Client)** | Connects to an existing source | Reads downstream; sends **upstream** replies to the hub. |
 
-### Flusso di un messaggio
+### Message flow
 
 ```mermaid
 sequenceDiagram
   participant C as Client Receiver
   participant H as Hub Sender
-  participant C2 as Altro Client
+  participant C2 as Other Client
 
-  C->>H: metadata upstream (XML chat)
-  H->>H: deserializza, valida Session
-  H->>C: metadata downstream (ribroadcast)
-  H->>C2: metadata downstream (ribroadcast)
+  C->>H: metadata upstream (chat XML)
+  H->>H: deserialize, validate Session
+  H->>C: metadata downstream (rebroadcast)
+  H->>C2: metadata downstream (rebroadcast)
 ```
 
-Passi interni (semplificati):
+Internal steps (simplified):
 
-1. L’utente scrive testo; opzionale `@nome` → elemento `<To>`.
-2. Si costruisce `ChatSessionMetadata` con `scope` (`group` sull’hub, `point_to_point` se c’è `<To>`).
-3. XML serializzato → `SendMetadata` (sender o receiver upstream).
-4. I peer deserializzano; ignorano frame non `type="chat"`.
-5. Filtro: stesso `Session.id` configurato in UI; rispetto di `<To>` (`NdiChat.Core.ChatMessageFilter`).
-6. `MessageId` per deduplicazione se lo stesso frame arriva due volte.
+1. User types text; optional `@name` → `<To>` element.
+2. Build `ChatSessionMetadata` with `scope` (`group` on hub, `point_to_point` when `<To>` is set).
+3. Serialize XML → `SendMetadata` (sender or receiver upstream).
+4. Peers deserialize; ignore frames that are not `type="chat"`.
+5. Filter: same `Session.id` as configured in the UI; honor `<To>` (`NdiChat.Core.ChatMessageFilter`).
+6. `MessageId` for deduplication when the same frame arrives twice.
 
-Codice di riferimento:
+Reference code:
 
 - Hub: `NdiChatPoc/Services/NdiChatSenderHub.cs`
 - Client: `NdiChatPoc/Services/NdiChatReceiverClient.cs`
-- Modello / XML: `NdiChat.Core/`
+- Model / XML: `NdiChat.Core/`
 
-### Cosa non fa la PoC (volutamente)
+### NDI SDK 6.3 (Discovery Server, advertiser, receiver commands)
 
-- Non definisce nuove API NDI: solo metadata esistenti.
-- Non sostituisce intercom o IT chat enterprise.
-- Non impone crittografia o autenticazione (estendibili fuori banda o in campi vendor).
+The demo optionally uses **NDI 6** APIs (`Processing.NDI.SendAdvertiser.h`, `RecvAdvertiser.h`, `RecvListener.h`), in addition to classic mDNS / finder discovery:
+
+| API | Role in NDI Chat |
+|-----|------------------|
+| **Send Advertiser** | Registers the hub sender on the **NDI Discovery Server** with `allow_monitoring` (monitoring only; does not replace mDNS). |
+| **Recv Advertiser** | Advertises the client receiver on the Discovery Server; with `allow_controlling=true` accepts **remote commands** (e.g. connect). |
+| **Recv Listener** | On the hub: lists advertised receivers and calls `NDIlib_recv_listener_send_connect` to point a client at the hub source. |
+
+Requirements:
+
+- `Processing.NDI.Lib.x64.dll` **6.x** in `native/` (e.g. from `C:\Program Files\NDI\NDI 6 SDK\Bin\x64\`).
+- **NDI Discovery Server** running (URL in UI, e.g. `127.0.0.1:5959`).
+- Interop: `NdiChatPoc/Services/NdiInterop.Ndi6.cs`, `Ndi6DiscoveryService.cs`.
+
+The NDI source remains discoverable as before; 6.x advertiser APIs add Discovery Server visibility and control; they do not replace the finder for the local source list.
+
+### Out of scope for the PoC (by design)
+
+- Does not define new NDI APIs—only existing metadata.
+- Does not replace intercom or enterprise IT chat.
+- Does not mandate encryption or authentication (can be extended out of band or in vendor fields).
 
 ---
 
-## Implementare lo standard nel tuo prodotto
+## Implementing the standard in your product
 
-1. Leggere **[CHAT-over-NDI-v1.0.md](CHAT-over-NDI-v1.0.md)**.
-2. All’invio: produrre XML con root `ndi_metadata type="chat"`.
-3. Alla ricezione: parsare solo `type="chat"`; ignorare il resto.
-4. Mappare `Session.id` alla vostra UI (stanza, canale produzione, …).
-5. Usare `SenderId` / `To` per etichette e routing opzionale.
-6. (Opzionale) riusare **NdiChat.Core** in .NET o tradurre serializer/filtri in altro linguaggio.
+1. Read **[CHAT-over-NDI-v1.0.md](CHAT-over-NDI-v1.0.md)**.
+2. On send: produce XML with root `ndi_metadata type="chat"`.
+3. On receive: parse only `type="chat"`; ignore the rest.
+4. Map `Session.id` to your UI (room, production channel, …).
+5. Use `SenderId` / `To` for labels and optional routing.
+6. (Optional) reuse **NdiChat.Core** in .NET or port serializer/filters to another language.
 
-Compatibilità: includere `version="1.0"`; ignorare elementi sconosciuti; default sensati per campi mancanti (vedi spec §9 Evolution).
+Compatibility: include `version="1.0"`; ignore unknown elements; sensible defaults for missing fields (see spec §9 Evolution).
 
 ---
 
-## Eseguire la demo (NDI Chat 1.2)
+## Running the demo (NDI Chat 1.2)
 
-Requisiti: Windows x64, .NET 8, `Processing.NDI.Lib.x64.dll` in `native/` (vedi [native/README.md](native/README.md)).
+Requirements: Windows x64, .NET 8, `Processing.NDI.Lib.x64.dll` in `native/` (see [native/README.md](native/README.md)).
 
 ```powershell
 dotnet build NdiChat.sln -c Release
 dotnet run --project NdiChatPoc\NdiChatPoc.csproj
 ```
 
-**Prova rapida (2 istanze)**
+**Quick test (two instances)**
 
-1. **Hub** — tab Sender, Participant / NDI name `hub`, Session `session_poc_1` → **Start**.
-2. **Client** — tab Receiver, Participant `client_A`, stessa Session → **Refresh** → sorgente `hub` → **Connect**.
-3. Scrivi messaggi; `@client_A` per messaggio diretto.
+1. **Hub** — Sender tab, Participant / NDI name `hub`, Session `session_poc_1` → **Start**.
+2. **Client** — Receiver tab, Participant `client_A`, same Session → **Refresh** → source `hub` → **Connect**.
+3. Send messages; use `@client_A` for a directed message.
 
-Installer: `.\scripts\build-installer.ps1` → `NdiChatPoc\NDI-CHAT-Setup-1.2.exe`
+**Installer** (includes the NDI runtime DLL next to the app):
+
+```powershell
+.\scripts\build-installer.ps1
+```
+
+Output: `NdiChatPoc\NDI-CHAT-Setup-1.2.exe` — ships `Processing.NDI.Lib.x64.dll` from `native/` (NDI SDK license applies; see NDI SDK documentation).
 
 ---
 
-## Repository
+## Repository layout
 
 ```
-CHAT-over-NDI-v1.0.md    # Specifica
-NdiChat.Core/            # Libreria
-NdiChat.Core.Tests/      # Test unitari
-NdiChatPoc/              # Demo WPF
+CHAT-over-NDI-v1.0.md    # Specification
+NdiChat.Core/            # Library
+NdiChat.Core.Tests/      # Unit tests
+NdiChatPoc/              # WPF demo
 scripts/                 # Publish / installer
-native/                  # DLL NDI (non in git)
+native/                  # NDI DLL (not in git; required for build/installer)
 ```
 
 ---
 
-## Autore e licenza
+## Author and license
 
-**Roberto Musso** — dicembre 2025  
+**Roberto Musso** — December 2025  
 
-NDI® è marchio di Vizrt NDI AB.
+NDI® is a trademark of Vizrt NDI AB.
 
-Per domande o estensioni allo standard, aprire una issue su questo repository.
+For questions or standard extensions, open an issue on this repository.

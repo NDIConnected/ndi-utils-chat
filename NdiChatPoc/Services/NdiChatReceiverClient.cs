@@ -10,6 +10,8 @@ public sealed class NdiChatReceiverClient : IDisposable
 {
     private readonly ChatMetadataSerializer _serializer;
     private readonly Action<string> _log;
+    private readonly Ndi6DiscoveryService? _ndi6;
+    private readonly Ndi6Options? _ndi6Options;
     private NdiRecvHandle? _recvHandle;
     private NdiSource? _connectedSource;
     private CancellationTokenSource? _cts;
@@ -18,11 +20,23 @@ public sealed class NdiChatReceiverClient : IDisposable
 
     public event Action<ChatSessionMetadata>? SessionReceived;
     public event Action? ConnectionLost;
+    public event Action<string>? RemoteSourceChanged;
 
     public NdiChatReceiverClient(ChatMetadataSerializer serializer, Action<string> log)
+        : this(serializer, log, null, null)
+    {
+    }
+
+    public NdiChatReceiverClient(
+        ChatMetadataSerializer serializer,
+        Action<string> log,
+        Ndi6DiscoveryService? ndi6,
+        Ndi6Options? ndi6Options)
     {
         _serializer = serializer;
         _log = log;
+        _ndi6 = ndi6;
+        _ndi6Options = ndi6Options;
     }
 
     public bool Connect(NdiSource source)
@@ -47,6 +61,16 @@ public sealed class NdiChatReceiverClient : IDisposable
 
         _connectedSource = source;
         _log($"Connected to source {source.Name}");
+        if (_ndi6 is not null && _ndi6Options is not null)
+        {
+            _ndi6.TryStartRecvAdvertiser(
+                _recvHandle.Value.Handle,
+                _ndi6Options.DiscoveryServerUrl,
+                _ndi6Options.EnableRecvAdvertiser,
+                _ndi6Options.ReceiverInputGroupName,
+                _ndi6Options.AllowRemoteConnect);
+        }
+
         _cts = new CancellationTokenSource();
         _receiveLoop = Task.Run(() => ReceiveLoopAsync(_cts.Token));
         _watchLoop = Task.Run(() => WatchSourceAsync(_cts.Token));
@@ -68,6 +92,7 @@ public sealed class NdiChatReceiverClient : IDisposable
 
         if (_recvHandle is not null)
         {
+            _ndi6?.StopRecvAdvertiser(_recvHandle.Value.Handle);
             NdiInterop.DestroyReceiver(_recvHandle.Value);
             _recvHandle = null;
             _log("Receiver disconnected.");
@@ -117,6 +142,13 @@ public sealed class NdiChatReceiverClient : IDisposable
                     break;
                 }
 
+                if (frameType is NdiInteropFrameType.Connection or NdiInteropFrameType.StatusChange)
+                {
+                    HandleReceiverConnectionEvent();
+                    await Task.Delay(50, token);
+                    continue;
+                }
+
                 if (frameType != NdiInteropFrameType.Metadata || xml is null)
                 {
                     await Task.Delay(50, token);
@@ -144,6 +176,31 @@ public sealed class NdiChatReceiverClient : IDisposable
                 await Task.Delay(250, token);
             }
         }
+    }
+
+    private void HandleReceiverConnectionEvent()
+    {
+        if (_recvHandle is null)
+        {
+            return;
+        }
+
+        var sourceName = NdiInterop.GetReceiverConnectedSourceName(_recvHandle.Value, 100);
+        if (string.IsNullOrWhiteSpace(sourceName))
+        {
+            _log("NDI 6: Receiver connection event (no source name).");
+            return;
+        }
+
+        if (_connectedSource is not null
+            && string.Equals(_connectedSource.Value.Name, sourceName, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _log($"NDI 6: Remote connect command -> \"{sourceName}\".");
+        _connectedSource = new NdiSource(sourceName, _connectedSource?.Url ?? string.Empty);
+        RemoteSourceChanged?.Invoke(sourceName);
     }
 
     private async Task WatchSourceAsync(CancellationToken token)

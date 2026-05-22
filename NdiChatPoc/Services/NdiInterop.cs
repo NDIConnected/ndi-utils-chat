@@ -17,7 +17,7 @@ public enum NdiInteropFrameType
 /// <summary>
 /// Minimal P/Invoke surface to the NDI native SDK needed for metadata-only chat.
 /// </summary>
-internal static class NdiInterop
+internal static partial class NdiInterop
 {
     private const string NativeLib = "Processing.NDI.Lib.x64.dll";
 
@@ -161,6 +161,27 @@ internal static class NdiInterop
         var metadata = new NDIlib_metadata_frame_t();
         var type = NDIlib_recv_capture_v2(handle.Handle, IntPtr.Zero, IntPtr.Zero, ref metadata, (uint)timeout.TotalMilliseconds);
         return MapFrameType(handle, ref metadata, type, out xml);
+    }
+
+    public static string? GetReceiverConnectedSourceName(NdiRecvHandle handle, uint timeoutMs = 0)
+    {
+        var namePtr = IntPtr.Zero;
+        if (!NDIlib_recv_get_source_name(handle.Handle, ref namePtr, timeoutMs))
+        {
+            return null;
+        }
+
+        return namePtr == IntPtr.Zero ? null : Marshal.PtrToStringAnsi(namePtr);
+    }
+
+    public static void ConnectReceiver(NdiRecvHandle handle, NdiSource source)
+    {
+        var ndiSource = new NDIlib_source_t
+        {
+            p_ndi_name = source.Name,
+            p_url_address = source.Url
+        };
+        NDIlib_recv_connect(handle.Handle, ref ndiSource);
     }
 
     public static bool IsSourceAvailable(NdiSource source)
@@ -365,6 +386,10 @@ internal static class NdiInterop
 
     [DllImport(NativeLib, ExactSpelling = true, CallingConvention = CallingConvention.Cdecl)]
     private static extern void NDIlib_recv_connect(IntPtr p_instance, ref NDIlib_source_t source);
+
+    [DllImport(NativeLib, ExactSpelling = true, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    private static extern bool NDIlib_recv_get_source_name(IntPtr p_instance, ref IntPtr p_source_name, uint timeout_in_ms);
 
     #endregion
 }

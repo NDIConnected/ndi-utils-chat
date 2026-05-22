@@ -10,6 +10,8 @@ public sealed class NdiChatSenderHub : IDisposable
 {
     private readonly ChatMetadataSerializer _serializer;
     private readonly Action<string> _log;
+    private readonly Ndi6DiscoveryService? _ndi6;
+    private readonly Ndi6Options? _ndi6Options;
     private NdiSendHandle? _sendHandle;
     private CancellationTokenSource? _cts;
     private Task? _receiveLoop;
@@ -17,9 +19,20 @@ public sealed class NdiChatSenderHub : IDisposable
     public event Action<ChatSessionMetadata>? SessionReceived;
 
     public NdiChatSenderHub(ChatMetadataSerializer serializer, Action<string> log)
+        : this(serializer, log, null, null)
+    {
+    }
+
+    public NdiChatSenderHub(
+        ChatMetadataSerializer serializer,
+        Action<string> log,
+        Ndi6DiscoveryService? ndi6,
+        Ndi6Options? ndi6Options)
     {
         _serializer = serializer;
         _log = log;
+        _ndi6 = ndi6;
+        _ndi6Options = ndi6Options;
     }
 
     public bool Start(string ndiName)
@@ -43,6 +56,17 @@ public sealed class NdiChatSenderHub : IDisposable
         }
 
         _log($"NDI Sender started as \"{ndiName}\"");
+        if (_ndi6 is not null && _ndi6Options is not null)
+        {
+            _ndi6.TryStartSendAdvertiser(
+                _sendHandle.Value.Handle,
+                _ndi6Options.DiscoveryServerUrl,
+                _ndi6Options.EnableSendAdvertiser);
+            _ndi6.TryStartRecvListener(
+                _ndi6Options.DiscoveryServerUrl,
+                _ndi6Options.EnableRecvListener);
+        }
+
         _cts = new CancellationTokenSource();
         _receiveLoop = Task.Run(() => ReceiveLoopAsync(_cts.Token));
         return true;
@@ -62,6 +86,8 @@ public sealed class NdiChatSenderHub : IDisposable
 
         if (_sendHandle is not null)
         {
+            _ndi6?.StopSendAdvertiser(_sendHandle.Value.Handle);
+            _ndi6?.StopRecvListener();
             NdiInterop.DestroySender(_sendHandle.Value);
             _sendHandle = null;
             _log("NDI Sender stopped.");
