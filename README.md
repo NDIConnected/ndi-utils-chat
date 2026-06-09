@@ -246,4 +246,4 @@ Open `NdiChat.sln` in Visual Studio to build the full solution.
 
 NDI® is a trademark of Vizrt NDI AB.
 
-For questions or standard extensions, open an issue on [github.com/NDIConnected/ndi-utils/chat](https://github.com/NDIConnected/ndi-utils/chat).
+For questions or standard extensions, open an issue on [github.com/NDIConnected/ndi-utils-chat](https://github.com/NDIConnected/ndi-utils-chat).
