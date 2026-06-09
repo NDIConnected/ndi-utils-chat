@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using NdiChat.Core;
 using NdiChat.Core.Models;
 
-namespace NdiChatPoc.Services;
+namespace NdiChat.Services;
 
 public sealed class NdiChatSenderHub : IDisposable
 {

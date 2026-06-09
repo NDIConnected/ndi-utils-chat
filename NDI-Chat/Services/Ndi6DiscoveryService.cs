@@ -1,4 +1,4 @@
-namespace NdiChatPoc.Services;
+namespace NdiChat.Services;
 
 /// <summary>
 /// Manages NDI 6 Send/Recv Advertiser and Recv Listener (receiver connect commands).

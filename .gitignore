@@ -6,8 +6,9 @@
 *.suo
 
 # Publish / installer output
-NdiChatPoc/publish_win_x64/
-NdiChatPoc/NDI-CHAT-Setup*.exe
+NDI-Chat/publish_win_x64/
+NDI-Chat/NDI-CHAT-Setup*.exe
+.tools/
 
 # NDI SDK binary (install locally - see native/README.md)
 native/Processing.NDI.Lib.x64.dll

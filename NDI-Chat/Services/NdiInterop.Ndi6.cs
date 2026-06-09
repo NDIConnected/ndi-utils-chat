@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace NdiChatPoc.Services;
+namespace NdiChat.Services;
 
 /// <summary>
 /// NDI 6.x APIs: Send/Recv Advertiser, Recv Listener (receiver commands). Requires Processing.NDI.Lib x64 6.x.

@@ -1,4 +1,4 @@
-namespace NdiChatPoc.Services;
+namespace NdiChat.Services;
 
 public sealed class Ndi6Options
 {

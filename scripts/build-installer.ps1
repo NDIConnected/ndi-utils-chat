@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$poc = Join-Path $root "NdiChatPoc"
+$appDir = Join-Path $root "NDI-Chat"
 $publishScript = Join-Path $root "scripts\publish.ps1"
 $ndiDll = Join-Path $root "native\Processing.NDI.Lib.x64.dll"
 $sdkDll = "${env:ProgramFiles}\NDI\NDI 6 SDK\Bin\x64\Processing.NDI.Lib.x64.dll"
@@ -27,12 +27,12 @@ Or install the NDI 6 SDK (Bin\x64).
 "@
 }
 
-Write-Host "=== NDI Chat 1.2 - installer build ==="
+Write-Host "=== NDI Chat - installer build ==="
 Ensure-NdiDll
 
 & $publishScript -RequireNdiDll
 
-$publishedDll = Join-Path $poc "publish_win_x64\Processing.NDI.Lib.x64.dll"
+$publishedDll = Join-Path $appDir "publish_win_x64\Processing.NDI.Lib.x64.dll"
 if (-not (Test-Path $publishedDll)) {
     throw "Publish output missing NDI DLL: $publishedDll"
 }
@@ -40,21 +40,22 @@ if (-not (Test-Path $publishedDll)) {
 Write-Host "NDI runtime included: $publishedDll"
 
 $isccCandidates = @(
+    "C:\InnoSetup6\ISCC.exe",
     "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
     "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
 )
 $iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) {
     Write-Warning "Inno Setup (ISCC.exe) not found. Publish completed; compile installer manually:"
-    Write-Host "  ISCC.exe `"$(Join-Path $poc 'installer.iss')`""
+    Write-Host "  ISCC.exe `"$(Join-Path $appDir 'installer.iss')`""
     exit 0
 }
 
 Write-Host "=== Compiling installer ==="
-Push-Location $poc
+Push-Location $appDir
 try {
     & $iscc "installer.iss"
-    $setup = Join-Path $poc "NDI-CHAT-Setup-1.2.exe"
+    $setup = Join-Path $appDir "NDI-CHAT-Setup-1.2.exe"
     if (Test-Path $setup) {
         Write-Host "Installer created: $setup"
     }

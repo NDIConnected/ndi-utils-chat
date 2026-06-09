@@ -7,9 +7,9 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using NdiChat.Core;
 using NdiChat.Core.Models;
-using NdiChatPoc.Services;
+using NdiChat.Services;
 
-namespace NdiChatPoc.ViewModels;
+namespace NdiChat.ViewModels;
 
 public enum AppMode
 {
@@ -33,7 +33,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private AppMode _selectedMode = AppMode.Sender;
     private string _participantId = "hub";
     private string _ndiSourceName = "hub";
-    private string _sessionId = "session_poc_1";
+    private string _sessionId = "session_demo_1";
     private string _messageText = string.Empty;
     private bool _isStarted;
     private bool _isConnectionHealthy = true;

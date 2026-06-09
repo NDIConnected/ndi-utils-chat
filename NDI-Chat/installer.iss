@@ -13,7 +13,7 @@ DisableProgramGroupPage=no
 OutputDir=.
 OutputBaseFilename=NDI-CHAT-Setup-1.2
 SetupIconFile=Resources\ndi-chat.ico
-UninstallDisplayIcon={app}\NdiChatPoc.exe
+UninstallDisplayIcon={app}\NDI-Chat.exe
 LicenseFile=..\LICENSE
 InfoBeforeFile=..\INSTALLER-NOTICE.txt
 Compression=lzma
@@ -34,8 +34,8 @@ Source: "..\INSTALLER-NOTICE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Licenses\*"; DestDir: "{app}\Licenses"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{group}\NDI Chat"; Filename: "{app}\NdiChatPoc.exe"; IconFilename: "{app}\ndi-chat.ico"
-Name: "{commondesktop}\NDI Chat"; Filename: "{app}\NdiChatPoc.exe"; IconFilename: "{app}\ndi-chat.ico"
+Name: "{group}\NDI Chat"; Filename: "{app}\NDI-Chat.exe"; IconFilename: "{app}\ndi-chat.ico"
+Name: "{commondesktop}\NDI Chat"; Filename: "{app}\NDI-Chat.exe"; IconFilename: "{app}\ndi-chat.ico"
 
 [Run]
-Filename: "{app}\NdiChatPoc.exe"; Description: "Run NDI Chat"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\NDI-Chat.exe"; Description: "Run NDI Chat"; Flags: nowait postinstall skipifsilent

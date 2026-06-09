@@ -1,4 +1,4 @@
-namespace NdiChatPoc.ViewModels;
+namespace NdiChat.ViewModels;
 
 public sealed class RemoteReceiverViewModel
 {

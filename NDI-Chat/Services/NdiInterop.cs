@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace NdiChatPoc.Services;
+namespace NdiChat.Services;
 
 public enum NdiInteropFrameType
 {

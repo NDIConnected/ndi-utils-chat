@@ -5,9 +5,9 @@ using System.Windows.Interop;
 using System.Runtime.InteropServices;
 using System.Windows.Shell;
 using System.Collections.Specialized;
-using NdiChatPoc.ViewModels;
+using NdiChat.ViewModels;
 
-namespace NdiChatPoc;
+namespace NdiChat;
 
 public partial class MainWindow : Window
 {

@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NdiChat.Core", "NdiChat.Cor
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NdiChat.Core.Tests", "NdiChat.Core.Tests\NdiChat.Core.Tests.csproj", "{B2C3D4E5-F6A7-8901-BCDE-F12345678901}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NdiChatPoc", "NdiChatPoc\NdiChatPoc.csproj", "{008DCBAE-B939-4128-8421-9BD093B85C88}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NDI-Chat", "NDI-Chat\NDI-Chat.csproj", "{008DCBAE-B939-4128-8421-9BD093B85C88}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

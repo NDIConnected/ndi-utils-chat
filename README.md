@@ -2,14 +2,14 @@
 
 **XML metadata standard v1.0** for bidirectional text messaging over **NDI metadata** streams.
 
-The desktop app in this repository (**NDI Chat 1.2**) is a **reference implementation**: it proves the standard works on a real network; it is not the final product. Any NDI-capable software can implement the same XML without depending on this app.
+The desktop app in this repository (**NDI Chat**) is a **reference implementation**: it proves the standard works on a real network; it is not the final product. Any NDI-capable software can implement the same XML without depending on this app.
 
 | Document | Contents |
 |----------|----------|
 | **[CHAT-over-NDI-v1.0.md](CHAT-over-NDI-v1.0.md)** | Full normative specification |
 | **[CHAT-over-NDI-v1.0.pdf](CHAT-over-NDI-v1.0.pdf)** | Same specification (PDF) |
 | **NdiChat.Core/** | Reusable .NET library (serialization, filters, dedup) |
-| **NdiChatPoc/** | WPF demo application |
+| **NDI-Chat/** | Reference desktop application (WPF) |
 
 ---
 
@@ -154,8 +154,8 @@ Internal steps (simplified):
 
 Reference code:
 
-- Hub: `NdiChatPoc/Services/NdiChatSenderHub.cs`
-- Client: `NdiChatPoc/Services/NdiChatReceiverClient.cs`
+- Hub: `NDI-Chat/Services/NdiChatSenderHub.cs`
+- Client: `NDI-Chat/Services/NdiChatReceiverClient.cs`
 - Model / XML: `NdiChat.Core/`
 
 ### NDI SDK 6.3 (Discovery Server, advertiser, receiver commands)
@@ -172,11 +172,11 @@ Requirements:
 
 - `Processing.NDI.Lib.x64.dll` **6.x** in `native/` (e.g. from `C:\Program Files\NDI\NDI 6 SDK\Bin\x64\`).
 - **NDI Discovery Server** running (URL in UI, e.g. `127.0.0.1:5959`).
-- Interop: `NdiChatPoc/Services/NdiInterop.Ndi6.cs`, `Ndi6DiscoveryService.cs`.
+- Interop: `NDI-Chat/Services/NdiInterop.Ndi6.cs`, `Ndi6DiscoveryService.cs`.
 
 The NDI source remains discoverable as before; 6.x advertiser APIs add Discovery Server visibility and control; they do not replace the finder for the local source list.
 
-### Out of scope for the PoC (by design)
+### Out of scope for the reference app (by design)
 
 - Does not define new NDI APIs—only existing metadata.
 - Does not replace intercom or enterprise IT chat.
@@ -197,18 +197,18 @@ Compatibility: include `version="1.0"`; ignore unknown elements; sensible defaul
 
 ---
 
-## Running the demo (NDI Chat 1.2)
+## Running the demo
 
 Requirements: Windows x64, .NET 8, `Processing.NDI.Lib.x64.dll` in `native/` (see [native/README.md](native/README.md)).
 
 ```powershell
 dotnet build NdiChat.sln -c Release
-dotnet run --project NdiChatPoc\NdiChatPoc.csproj
+dotnet run --project NDI-Chat\NDI-Chat.csproj
 ```
 
 **Quick test (two instances)**
 
-1. **Hub** — Sender tab, Participant / NDI name `hub`, Session `session_poc_1` → **Start**.
+1. **Hub** — Sender tab, Participant / NDI name `hub`, Session `session_demo_1` → **Start**.
 2. **Client** — Receiver tab, Participant `client_A`, same Session → **Refresh** → source `hub` → **Connect**.
 3. Send messages; use `@client_A` for a directed message.
 
@@ -218,20 +218,25 @@ dotnet run --project NdiChatPoc\NdiChatPoc.csproj
 .\scripts\build-installer.ps1
 ```
 
-Output: `NdiChatPoc\NDI-CHAT-Setup-1.2.exe` — ships `Processing.NDI.Lib.x64.dll` from `native/` (NDI SDK license applies; see NDI SDK documentation).
+Output: `NDI-Chat\NDI-CHAT-Setup-<version>.exe` (version from `NDI-Chat/installer.iss`) — ships `Processing.NDI.Lib.x64.dll` from `native/` (NDI SDK license applies; see NDI SDK documentation).
 
 ---
 
 ## Repository layout
 
 ```
-CHAT-over-NDI-v1.0.md    # Specification
-NdiChat.Core/            # Library
-NdiChat.Core.Tests/      # Unit tests
-NdiChatPoc/              # WPF demo
-scripts/                 # Publish / installer
-native/                  # NDI DLL (not in git; required for build/installer)
+ndi-chat/                     # Repository root (standard + reference app)
+├── CHAT-over-NDI-v1.0.md     # Normative metadata specification
+├── NdiChat.Core/             # Shared .NET library
+├── NdiChat.Core.Tests/       # Unit tests
+├── NDI-Chat/                 # Reference desktop app (hub + client UI)
+│   ├── installer.iss         # Windows installer (Inno Setup)
+│   └── publish_win_x64/      # Publish output (generated, gitignored)
+├── scripts/                  # publish.ps1, build-installer.ps1
+└── native/                   # NDI SDK DLL (local only, not in git)
 ```
+
+Open `NdiChat.sln` in Visual Studio to build the full solution.
 
 ---
 
@@ -241,4 +246,4 @@ native/                  # NDI DLL (not in git; required for build/installer)
 
 NDI® is a trademark of Vizrt NDI AB.
 
-For questions or standard extensions, open an issue on this repository.
+For questions or standard extensions, open an issue on [github.com/NDIConnected/ndi-utils/chat](https://github.com/NDIConnected/ndi-utils/chat).

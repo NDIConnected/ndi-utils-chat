@@ -4,8 +4,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$proj = Join-Path $root "NdiChatPoc\NdiChatPoc.csproj"
-$out = Join-Path $root "NdiChatPoc\publish_win_x64"
+$proj = Join-Path $root "NDI-Chat\NDI-Chat.csproj"
+$out = Join-Path $root "NDI-Chat\publish_win_x64"
 $ndiDll = Join-Path $root "native\Processing.NDI.Lib.x64.dll"
 
 Write-Host "Publishing NDI Chat to $out"

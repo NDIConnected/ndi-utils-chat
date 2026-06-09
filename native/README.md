@@ -1,6 +1,6 @@
 # NDI native library
 
-Copy **Processing.NDI.Lib.x64.dll** (64-bit NDI SDK runtime) into this folder before building or running NdiChatPoc.
+Copy **Processing.NDI.Lib.x64.dll** (64-bit NDI SDK runtime) into this folder before building or running NDI Chat.
 
 For **NDI 6.3** features (Send/Recv Advertiser, Recv Listener / receiver connect commands), use the **NDI 6.x** runtime from the NDI 6 SDK — older 5.x DLLs will not export those entry points.
 

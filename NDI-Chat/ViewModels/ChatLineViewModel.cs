@@ -2,7 +2,7 @@ using System.Windows.Media;
 using NdiChat.Core;
 using NdiChat.Core.Models;
 
-namespace NdiChatPoc.ViewModels;
+namespace NdiChat.ViewModels;
 
 public sealed class ChatLineViewModel
 {

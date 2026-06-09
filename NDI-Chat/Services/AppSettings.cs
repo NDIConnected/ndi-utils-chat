@@ -1,7 +1,8 @@
 using System.IO;
 using System.Text.Json;
+using NdiChat.Core;
 
-namespace NdiChatPoc.Services;
+namespace NdiChat.Services;
 
 public sealed class AppSettings
 {
@@ -12,7 +13,7 @@ public sealed class AppSettings
     public string? SelectedSourceUrl { get; set; }
 
     private static string GetSettingsPath(string profile) =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NdiChatPoc", $"settings_{profile}.json");
+        Path.Combine(AppDataPaths.Root, $"settings_{profile}.json");
 
     public static AppSettings Load(string profile)
     {
@@ -65,8 +66,7 @@ public sealed class GlobalAppSettings
     public bool EnableNdi6Discovery { get; set; } = true;
     public bool AllowNdi6RemoteConnect { get; set; } = true;
 
-    private static string SettingsFilePath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NdiChatPoc", "global.json");
+    private static string SettingsFilePath => Path.Combine(AppDataPaths.Root, "global.json");
 
     public static GlobalAppSettings Load()
     {

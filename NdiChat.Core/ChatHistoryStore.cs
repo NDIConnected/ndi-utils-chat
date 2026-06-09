@@ -10,10 +10,7 @@ public sealed class ChatHistoryStore
 
     public ChatHistoryStore(string? directory = null, int maxLines = 200)
     {
-        _directory = directory ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "NdiChatPoc",
-            "history");
+        _directory = directory ?? Path.Combine(AppDataPaths.Root, "history");
         _maxLines = maxLines;
     }
 
