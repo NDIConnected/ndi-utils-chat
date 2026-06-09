@@ -9,6 +9,9 @@ $out = Join-Path $root "NDI-Chat\publish_win_x64"
 $ndiDll = Join-Path $root "native\Processing.NDI.Lib.x64.dll"
 
 Write-Host "Publishing NDI Chat to $out"
+if (Test-Path $out) {
+    Remove-Item $out -Recurse -Force
+}
 dotnet publish $proj -c Release -r win-x64 --self-contained true -o $out /p:PublishSingleFile=true
 
 if (Test-Path $ndiDll) {
