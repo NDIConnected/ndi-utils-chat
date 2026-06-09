@@ -14,6 +14,8 @@ OutputDir=.
 OutputBaseFilename=NDI-CHAT-Setup-1.2
 SetupIconFile=Resources\ndi-chat.ico
 UninstallDisplayIcon={app}\NdiChatPoc.exe
+LicenseFile=..\LICENSE
+InfoBeforeFile=..\INSTALLER-NOTICE.txt
 Compression=lzma
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64
@@ -27,6 +29,8 @@ Source: "publish_win_x64\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversi
 ; NDI SDK runtime (required; copied into publish_win_x64 by scripts\publish.ps1)
 Source: "publish_win_x64\Processing.NDI.Lib.x64.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Resources\ndi-chat.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\INSTALLER-NOTICE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Licenses\*"; DestDir: "{app}\Licenses"; Flags: recursesubdirs ignoreversion
 
 [Icons]

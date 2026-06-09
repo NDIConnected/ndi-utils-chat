@@ -1,0 +1,19 @@
+NDI CHAT — Installer notice
+
+This installer bundles the NDI SDK runtime library (Processing.NDI.Lib.x64.dll)
+alongside the application. That native library is NOT covered by the MIT license
+for the NDI Chat application source code.
+
+By continuing, you acknowledge that use of the NDI SDK runtime is subject to the
+NDI SDK license terms published by Vizrt NDI AB:
+
+  https://ndi.video
+
+NDI(R) is a registered trademark of Vizrt NDI AB. The NDI logo and NDI name are
+trademarks of Vizrt NDI AB and are not licensed under MIT.
+
+The NDI Chat application software itself is licensed under the MIT License
+(see LICENSE and Licenses\ThirdPartyLicenses.txt in the installation folder).
+
+NDI CHAT is reference sample software and is not officially supported as a
+production product.
