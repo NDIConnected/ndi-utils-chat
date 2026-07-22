@@ -1,6 +1,14 @@
 # CHAT over NDI
 
+> **Sample / reference software.** NDI Chat is an MIT-licensed community sample, **not officially supported** as a production product. Chat messages travel over **NDI metadata** with **no authentication**. See [SECURITY.md](SECURITY.md) before deploying on shared networks.
+
 **XML metadata standard v1.0** for bidirectional text messaging over **NDI metadata** streams.
+
+**Version:** 1.2  
+**Platform:** Windows 10/11 x64  
+**.NET:** 8.0  
+**Status:** Sample / R&D release  
+**Repository:** [NDIConnected/ndi-utils-chat](https://github.com/NDIConnected/ndi-utils-chat)
 
 The desktop app in this repository (**NDI Chat**) is a **reference implementation**: it proves the standard works on a real network; it is not the final product. Any NDI-capable software can implement the same XML without depending on this app.
 
@@ -225,7 +233,7 @@ Output: `NDI-Chat\NDI-CHAT-Setup-<version>.exe` (version from `NDI-Chat/installe
 ## Repository layout
 
 ```
-ndi-chat/                     # Repository root (standard + reference app)
+ndi-utils-chat/               # Repository root (standard + reference app)
 ├── CHAT-over-NDI-v1.0.md     # Normative metadata specification
 ├── NdiChat.Core/             # Shared .NET library
 ├── NdiChat.Core.Tests/       # Unit tests
@@ -233,6 +241,7 @@ ndi-chat/                     # Repository root (standard + reference app)
 │   ├── installer.iss         # Windows installer (Inno Setup)
 │   └── publish_win_x64/      # Publish output (generated, gitignored)
 ├── scripts/                  # publish.ps1, build-installer.ps1
+├── Licenses/                 # MIT + third-party + NDI SDK notices
 └── native/                   # NDI SDK DLL (local only, not in git)
 ```
 
@@ -240,10 +249,23 @@ Open `NdiChat.sln` in Visual Studio to build the full solution.
 
 ---
 
-## Author and license
+## Documentation
 
-**Roberto Musso** — December 2025  
+| Doc | Purpose |
+|-----|---------|
+| [SECURITY.md](SECURITY.md) | Sample notice, NDI network trust model, vulnerability reporting |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Build, PRs, issue reporting |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Contributor Covenant |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
 
-NDI® is a trademark of Vizrt NDI AB.
+---
 
-For questions or standard extensions, open an issue on [github.com/NDIConnected/ndi-utils-chat](https://github.com/NDIConnected/ndi-utils-chat).
+## License
+
+MIT License — Copyright (c) 2026 Vizrt NDI AB. See [LICENSE](LICENSE) (also in `Licenses/LICENSE`).
+
+Third-party components are listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). When redistributing the NDI runtime DLL, also include [Processing.NDI.Lib.Licenses.txt](Processing.NDI.Lib.Licenses.txt) (NDI SDK third-party notices). The NDI logo and NDI® trademark are **not** covered by MIT; see those files for redistribution and trademark notes.
+
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Security: [SECURITY.md](SECURITY.md).
+
+For questions or standard extensions, open an issue on [NDIConnected/ndi-utils-chat](https://github.com/NDIConnected/ndi-utils-chat).

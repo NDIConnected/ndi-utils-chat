@@ -31,7 +31,12 @@ Source: "publish_win_x64\Processing.NDI.Lib.x64.dll"; DestDir: "{app}"; Flags: i
 Source: "Resources\ndi-chat.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\INSTALLER-NOTICE.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Licenses\*"; DestDir: "{app}\Licenses"; Flags: recursesubdirs ignoreversion
+Source: "..\THIRD-PARTY-LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Processing.NDI.Lib.Licenses.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}\Licenses"; DestName: "LICENSE"; Flags: ignoreversion
+Source: "..\INSTALLER-NOTICE.txt"; DestDir: "{app}\Licenses"; DestName: "INSTALLER-NOTICE.txt"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-LICENSES.txt"; DestDir: "{app}\Licenses"; DestName: "THIRD-PARTY-LICENSES.txt"; Flags: ignoreversion
+Source: "..\Processing.NDI.Lib.Licenses.txt"; DestDir: "{app}\Licenses"; DestName: "Processing.NDI.Lib.Licenses.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\NDI Chat"; Filename: "{app}\NDI-Chat.exe"; IconFilename: "{app}\ndi-chat.ico"
