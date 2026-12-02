@@ -4,7 +4,7 @@ All notable changes to NDI Chat / CHAT over NDI are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.3.0] — 2026-12
 
 ### Changed
 - Redesigned desktop UI (dark theme, NDI blue accent): chat bubbles with sender, recipient, time and priority badges; own messages aligned right; consecutive messages grouped; day separators; empty state.
