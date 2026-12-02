@@ -3,716 +3,523 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         mc:Ignorable="d"
         Title="NDI Chat"
         Icon="pack://application:,,,/Resources/ndi-chat.ico"
-        Height="580"
+        Height="640"
         Width="960"
-        MinHeight="400"
-        MinWidth="420"
-        Background="#1E1E1E"
+        MinHeight="440"
+        MinWidth="480"
+        Background="{StaticResource WindowBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
         WindowStyle="None"
         ResizeMode="CanResize"
         FontFamily="Segoe UI"
-        FontSize="11">
-    <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-        <SolidColorBrush x:Key="NdiBlueBrush" Color="#2E32A9"/>
-        <SolidColorBrush x:Key="PanelBrush" Color="#2D2D30"/>
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#1A1A1A"/>
-        <SolidColorBrush x:Key="BorderMutedBrush" Color="#3F3F46"/>
-
-        <Style x:Key="TitleBarText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-
-        <Style x:Key="ChromeButton" TargetType="Button">
-            <Setter Property="Width" Value="36"/>
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ChromeBorder" Background="Transparent" Padding="0">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ChromeBorder" Property="Background" Value="#4044B8"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ChromeBorder" Property="Background" Value="#1F2280"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="ChromeCloseButton" TargetType="Button">
-            <Setter Property="Width" Value="36"/>
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ChromeBorder" Background="Transparent" Padding="0">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ChromeBorder" Property="Background" Value="#C42B1C"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ChromeBorder" Property="Background" Value="#9B2115"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <sys:Double x:Key="ControlHeight">24</sys:Double>
-        <Thickness x:Key="FormColumnGap">6,0,0,0</Thickness>
-
-        <Style x:Key="LabelStyle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#B0B0B0"/>
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="Margin" Value="0,0,0,4"/>
-            <Setter Property="VerticalAlignment" Value="Bottom"/>
-        </Style>
-
-        <Style x:Key="MessageFieldTextBox" TargetType="TextBox">
-            <Setter Property="MinHeight" Value="48"/>
-            <Setter Property="MaxHeight" Value="80"/>
-            <Setter Property="Padding" Value="4,4"/>
-            <Setter Property="VerticalContentAlignment" Value="Top"/>
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#555555"/>
-            <Setter Property="CaretBrush" Value="White"/>
-            <Setter Property="AcceptsReturn" Value="True"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
-        </Style>
-
-        <Style x:Key="FieldTextBox" TargetType="TextBox">
-            <Setter Property="Height" Value="{StaticResource ControlHeight}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Padding" Value="4,2"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#555555"/>
-            <Setter Property="CaretBrush" Value="White"/>
-        </Style>
-
-        <Style x:Key="FieldComboBoxItem" TargetType="ComboBoxItem">
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="ItemBorder"
-                                Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}"
-                                SnapsToDevicePixels="True">
-                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="ItemBorder" Property="Background" Value="{StaticResource NdiBlueBrush}"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="#666666"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="FieldComboBox" TargetType="ComboBox">
-            <Setter Property="Height" Value="{StaticResource ControlHeight}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Padding" Value="6,2"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#555555"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="ItemContainerStyle" Value="{StaticResource FieldComboBoxItem}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <ToggleButton x:Name="ToggleButton"
-                                          Grid.ColumnSpan="2"
-                                          Focusable="False"
-                                          ClickMode="Press"
-                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="22"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Border Grid.ColumnSpan="2"
-                                                    Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                                    BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                                    BorderThickness="{Binding BorderThickness, RelativeSource={RelativeSource AncestorType=ComboBox}}"/>
-                                            <Border Grid.Column="1"
-                                                    Background="#3A3A3D"
-                                                    BorderBrush="#555555"
-                                                    BorderThickness="1,0,0,0"/>
-                                            <Path Grid.Column="1"
-                                                  Data="M 0 0 L 5 5 L 10 0 Z"
-                                                  Fill="#E0E0E0"
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Margin="0,1,0,0"/>
-                                        </Grid>
-                                    </ControlTemplate>
-                                </ToggleButton.Template>
-                            </ToggleButton>
-                            <ContentPresenter x:Name="ContentSite"
-                                              IsHitTestVisible="False"
-                                              Margin="8,2,28,2"
-                                              VerticalAlignment="Center"
-                                              HorizontalAlignment="Left"
-                                              Content="{TemplateBinding SelectionBoxItem}"
-                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
-                            <Popup x:Name="Popup"
-                                   Placement="Bottom"
-                                   AllowsTransparency="True"
-                                   Focusable="False"
-                                   PopupAnimation="Slide"
-                                   IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border x:Name="DropDownBorder"
-                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
-                                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
-                                        Background="{StaticResource SurfaceBrush}"
-                                        BorderBrush="#555555"
-                                        BorderThickness="1"
-                                        SnapsToDevicePixels="True">
-                                    <ScrollViewer SnapsToDevicePixels="True"
-                                                  Padding="2"
-                                                  Background="{StaticResource SurfaceBrush}">
-                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="ActionButton" TargetType="Button">
-            <Setter Property="Height" Value="{StaticResource ControlHeight}"/>
-            <Setter Property="MinWidth" Value="88"/>
-            <Setter Property="Padding" Value="10,0"/>
-            <Setter Property="Margin" Value="0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Background" Value="#3A3A3D"/>
-            <Setter Property="Foreground" Value="#E0E0E0"/>
-            <Setter Property="BorderBrush" Value="#555555"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="2"
-                                Padding="{TemplateBinding Padding}"
-                                SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"
-                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#4A4A4F"/>
-                </Trigger>
-                <Trigger Property="IsPressed" Value="True">
-                    <Setter Property="Background" Value="#2D2D30"/>
-                </Trigger>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Background" Value="#2D2D30"/>
-                    <Setter Property="Foreground" Value="#666666"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="StartButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButton}">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsStarted}" Value="True">
-                    <Setter Property="Background" Value="{StaticResource NdiBlueBrush}"/>
-                    <Setter Property="Foreground" Value="White"/>
-                    <Setter Property="BorderBrush" Value="#4A4FD4"/>
-                </DataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsStarted}" Value="True"/>
-                        <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsMouseOver}" Value="True"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Background" Value="#4044B8"/>
-                </MultiDataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="NdiTabItem" TargetType="TabItem">
-            <Setter Property="Foreground" Value="#CCCCCC"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Margin" Value="0,0,4,0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="TabBorder"
-                                Background="#3A3A3D"
-                                BorderBrush="{StaticResource BorderMutedBrush}"
-                                BorderThickness="1,1,1,0"
-                                CornerRadius="4,4,0,0"
-                                Padding="14,6"
-                                SnapsToDevicePixels="True">
-                            <ContentPresenter x:Name="HeaderPresenter"
-                                              ContentSource="Header"
-                                              RecognizesAccessKey="True"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource NdiBlueBrush}"/>
-                                <Setter Property="Foreground" Value="White"/>
-                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#4A4FD4"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="TabBorder" Property="Background" Value="#2A2A2C"/>
-                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#333337"/>
-                                <Setter Property="Foreground" Value="#5A5A5A"/>
-                                <Setter Property="Cursor" Value="Arrow"/>
-                            </Trigger>
-                            <MultiTrigger>
-                                <MultiTrigger.Conditions>
-                                    <Condition Property="IsSelected" Value="False"/>
-                                    <Condition Property="IsMouseOver" Value="True"/>
-                                    <Condition Property="IsEnabled" Value="True"/>
-                                </MultiTrigger.Conditions>
-                                <Setter TargetName="TabBorder" Property="Background" Value="#4A4A4F"/>
-                            </MultiTrigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="NdiTabControl" TargetType="TabControl">
-            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderMutedBrush}"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabControl">
-                        <Grid Background="{StaticResource PanelBrush}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <TabPanel Grid.Row="0"
-                                      IsItemsHost="True"
-                                      Background="{StaticResource PanelBrush}"
-                                      Margin="0,0,0,-1"/>
-                            <Border Grid.Row="1"
-                                    Background="{StaticResource PanelBrush}"
-                                    BorderBrush="{StaticResource BorderMutedBrush}"
-                                    BorderThickness="1"
-                                    Padding="0,6,0,0">
-                                <ContentPresenter ContentSource="SelectedContent"/>
-                            </Border>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="ListBoxItem">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#EEEEEE"/>
-            <Setter Property="Padding" Value="4,2"/>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#2E32A9"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-    </Window.Resources>
+        FontSize="13"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="28"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="120"/>
+            <RowDefinition Height="34"/>   <!-- title bar -->
+            <RowDefinition Height="Auto"/> <!-- setup / session bar -->
+            <RowDefinition Height="*"/>    <!-- chat -->
+            <RowDefinition Height="Auto"/> <!-- compose -->
+            <RowDefinition Height="Auto"/> <!-- diagnostics bar -->
+            <RowDefinition Height="Auto"/> <!-- diagnostics log -->
         </Grid.RowDefinitions>
 
-        <!-- Title bar: brand left, status center, chrome right -->
-        <Border Grid.Row="0" Background="{StaticResource NdiBlueBrush}" MouseDown="TitleBar_OnMouseDown">
-            <Grid Margin="8,0">
+        <!-- ===== Title bar ===== -->
+        <Border Grid.Row="0"
+                Background="{StaticResource AccentBrush}"
+                MouseLeftButtonDown="TitleBar_OnMouseLeftButtonDown">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="Resources/ndi_logo.png" Height="16" Margin="0,0,8,0"/>
-                    <TextBlock Text="NDI Chat" Style="{StaticResource TitleBarText}"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Image Source="Resources/ndi_logo.png" Height="14" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="Chat" Foreground="White" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
                 </StackPanel>
-
-                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Ellipse Width="8" Height="8" Margin="0,0,8,0"
-                             Fill="{Binding ConnectionIndicatorBrush}"
-                             ToolTip="Connection status"/>
-                    <TextBlock Text="{Binding StatusLine}"
-                               Style="{StaticResource TitleBarText}"
-                               TextAlignment="Center"/>
-                </StackPanel>
-
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="&#x2212;"
-                            Style="{StaticResource ChromeButton}"
-                            Click="MinimizeButton_OnClick"
-                            ToolTip="Minimize"/>
-                    <Button Content="&#x2715;"
-                            Style="{StaticResource ChromeCloseButton}"
-                            Click="CloseButton_OnClick"
-                            ToolTip="Close"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="&#xE921;" Style="{StaticResource ChromeButton}" Click="MinimizeButton_OnClick" ToolTip="Minimize"/>
+                    <Button x:Name="MaxRestoreButton" Content="&#xE922;" Style="{StaticResource ChromeButton}" Click="MaxRestoreButton_OnClick" ToolTip="Maximize"/>
+                    <Button Content="&#xE8BB;" Style="{StaticResource ChromeCloseButton}" Click="CloseButton_OnClick" ToolTip="Close"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- Mode tabs + configuration -->
-        <Border Grid.Row="1" Background="{StaticResource PanelBrush}" Margin="4,4,4,0" Padding="6,4" CornerRadius="4">
-            <TabControl Style="{StaticResource NdiTabControl}"
-                        ItemContainerStyle="{StaticResource NdiTabItem}"
-                        SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
-                <TabItem Header="Sender (Hub)" IsEnabled="{Binding IsSenderTabEnabled}">
-                    <Grid Margin="0,2,0,0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+        <!-- ===== Setup panel (before start) ===== -->
+        <Border Grid.Row="1"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="16,14,16,14"
+                Visibility="{Binding IsStarted, Converter={StaticResource InverseBoolToVis}}">
+            <StackPanel>
+                <!-- Mode selector + primary action -->
+                <Grid Margin="0,0,0,14">
+                <Button HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding StartCommand}"
+                        Height="34"
+                        MinWidth="120">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE768;" Style="{StaticResource IconText}" FontSize="12" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding StartButtonLabel}"/>
+                    </StackPanel>
+                </Button>
+                <Border Background="{StaticResource ChatSurfaceBrush}"
+                        BorderBrush="{StaticResource BorderStrongBrush}"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        Padding="3"
+                        HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton GroupName="Mode" Style="{StaticResource SegmentRadio}"
+                                     IsChecked="{Binding IsSenderModeChecked, Mode=TwoWay}"
+                                     ToolTip="Publish a chat hub as an NDI source">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xEC05;" Style="{StaticResource IconText}" Margin="0,0,8,0"/>
+                                <TextBlock Text="Sender (hub)"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="Mode" Style="{StaticResource SegmentRadio}"
+                                     IsChecked="{Binding IsReceiverModeChecked, Mode=TwoWay}"
+                                     ToolTip="Join a hub published by another station">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE701;" Style="{StaticResource IconText}" Margin="0,0,8,0"/>
+                                <TextBlock Text="Receiver (client)"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Participant ID" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Grid.Row="1" Grid.Column="0"
+                             Style="{StaticResource FieldTextBox}"
+                             ToolTip="Your name in the chat (SenderId)"
+                             Text="{Binding ParticipantId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Session" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Grid.Row="1" Grid.Column="2"
+                             Style="{StaticResource FieldTextBox}"
+                             ToolTip="Only messages for this session ID are shown"
+                             Text="{Binding SessionId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Sender: NDI source name -->
+                    <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3"
+                               Text="NDI source name" Style="{StaticResource LabelStyle}"
+                               Visibility="{Binding IsReceiverMode, Converter={StaticResource InverseBoolToVis}}"/>
+                    <TextBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3"
+                             Style="{StaticResource FieldTextBox}"
+                             ToolTip="Name this hub has on the NDI network"
+                             Visibility="{Binding IsReceiverMode, Converter={StaticResource InverseBoolToVis}}"
+                             Text="{Binding NdiSourceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Receiver: NDI source picker -->
+                    <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3"
+                               Text="NDI source" Style="{StaticResource LabelStyle}"
+                               Visibility="{Binding IsReceiverMode, Converter={StaticResource BoolToVis}}"/>
+                    <Grid Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3"
+                          Visibility="{Binding IsReceiverMode, Converter={StaticResource BoolToVis}}">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Participant ID" Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Session" Style="{StaticResource LabelStyle}" Margin="{StaticResource FormColumnGap}"/>
-                        <TextBox Grid.Row="1" Grid.Column="0"
-                                 Style="{StaticResource FieldTextBox}"
-                                 IsEnabled="{Binding IsConfigEditable}"
-                                 Text="{Binding ParticipantId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <TextBox Grid.Row="1" Grid.Column="1"
-                                 Style="{StaticResource FieldTextBox}"
-                                 IsEnabled="{Binding IsConfigEditable}"
-                                 Margin="{StaticResource FormColumnGap}"
-                                 Text="{Binding SessionId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <Button Grid.Row="1" Grid.Column="2" Grid.RowSpan="9"
-                                Content="{Binding StartButtonLabel}"
-                                Command="{Binding StartCommand}"
-                                Style="{StaticResource StartButtonStyle}"
-                                MinWidth="100"
-                                Margin="{StaticResource FormColumnGap}"
-                                VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="NDI source name" Style="{StaticResource LabelStyle}" Margin="0,6,0,0"/>
-                        <TextBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
-                                 Style="{StaticResource FieldTextBox}"
-                                 IsEnabled="{Binding IsConfigEditable}"
-                                 ToolTip="Name visible on the NDI network for this hub"
-                                 Text="{Binding NdiSourceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
-                                   Text="NDI Discovery Server (6.x)" Style="{StaticResource LabelStyle}"
-                                   Margin="0,6,0,0"
-                                   Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"/>
-                        <TextBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
-                                 Style="{StaticResource FieldTextBox}"
-                                 IsEnabled="{Binding IsConfigEditable}"
-                                 Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
-                                 ToolTip="e.g. 127.0.0.1:5959 — required for Send/Recv Advertiser and receiver commands"
-                                 Text="{Binding NdiDiscoveryServerUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <CheckBox Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2"
-                                  Content="NDI 6 discovery (advertiser + remote receivers)"
-                                  Foreground="#C8C8C8"
-                                  Margin="0,4,0,0"
-                                  IsEnabled="{Binding IsConfigEditable}"
-                                  Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
-                                  IsChecked="{Binding EnableNdi6Discovery, Mode=TwoWay}"/>
-                        <TextBlock Grid.Row="7" Grid.Column="0"
-                                   Text="Remote receivers (Recv Listener)" Style="{StaticResource LabelStyle}"
-                                   Margin="0,4,0,0"
-                                   Visibility="{Binding ShowRemoteReceiverPanel, Converter={StaticResource BoolToVis}}"/>
-                        <ComboBox Grid.Row="8" Grid.Column="0"
-                                  Style="{StaticResource FieldComboBox}"
-                                  Visibility="{Binding ShowRemoteReceiverPanel, Converter={StaticResource BoolToVis}}"
-                                  ItemsSource="{Binding RemoteReceivers}"
-                                  SelectedItem="{Binding SelectedRemoteReceiver, Mode=TwoWay}"
-                                  DisplayMemberPath="DisplayName"/>
-                        <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal"
-                                    Margin="{StaticResource FormColumnGap}"
-                                    Visibility="{Binding ShowRemoteReceiverPanel, Converter={StaticResource BoolToVis}}">
-                            <Button Content="Refresh"
-                                    Command="{Binding RefreshRemoteReceiversCommand}"
-                                    Style="{StaticResource ActionButton}"
-                                    MinWidth="64"/>
-                            <Button Content="Connect"
-                                    Command="{Binding RemoteConnectCommand}"
-                                    Style="{StaticResource ActionButton}"
-                                    MinWidth="64"
-                                    Margin="6,0,0,0"
-                                    ToolTip="NDIlib_recv_listener_send_connect — point remote receiver at this hub"/>
-                        </StackPanel>
-                    </Grid>
-                </TabItem>
-                <TabItem Header="Receiver (Client)" IsEnabled="{Binding IsReceiverTabEnabled}">
-                    <Grid Margin="0,2,0,0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0"
-                                   Text="Participant" Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1"
-                                   Text="Session" Style="{StaticResource LabelStyle}" Margin="{StaticResource FormColumnGap}"/>
-                        <TextBox Grid.Row="1" Grid.Column="0"
-                                 Style="{StaticResource FieldTextBox}"
-                                 IsEnabled="{Binding IsConfigEditable}"
-                                 Text="{Binding ParticipantId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <TextBox Grid.Row="1" Grid.Column="1"
-                                 Style="{StaticResource FieldTextBox}"
-                                 IsEnabled="{Binding IsConfigEditable}"
-                                 Margin="{StaticResource FormColumnGap}"
-                                 Text="{Binding SessionId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <Button Grid.Row="1" Grid.Column="2" Grid.RowSpan="8"
-                                Content="{Binding StartButtonLabel}"
-                                Command="{Binding StartCommand}"
-                                Style="{StaticResource StartButtonStyle}"
-                                MinWidth="100"
-                                Margin="{StaticResource FormColumnGap}"
-                                VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="2" Grid.Column="0"
-                                   Text="NDI Source" Style="{StaticResource LabelStyle}" Margin="0,6,0,0"/>
-                        <ComboBox Grid.Row="3" Grid.Column="0"
-                                  Style="{StaticResource FieldComboBox}"
-                                  IsEnabled="{Binding IsConfigEditable}"
+                        <ComboBox Style="{StaticResource FieldComboBox}"
                                   ItemsSource="{Binding Sources}"
                                   SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
                                   DisplayMemberPath="Name"/>
-                        <Button Grid.Row="3" Grid.Column="2"
-                                Content="Refresh"
-                                Command="{Binding RefreshSourcesCommand}"
+                        <Button Grid.Column="1"
                                 Style="{StaticResource ActionButton}"
-                                Margin="{StaticResource FormColumnGap}"/>
-                        <TextBlock Grid.Row="4" Grid.Column="0"
-                                   Text="NDI Discovery Server (6.x)" Style="{StaticResource LabelStyle}"
-                                   Margin="0,6,0,0"
-                                   Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"/>
-                        <TextBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
-                                 Style="{StaticResource FieldTextBox}"
-                                 IsEnabled="{Binding IsConfigEditable}"
-                                 Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
-                                 ToolTip="Discovery Server URL (port 5959 default)"
-                                 Text="{Binding NdiDiscoveryServerUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <CheckBox Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2"
-                                  Content="NDI 6 Recv Advertiser (Discovery Server)"
-                                  Foreground="#C8C8C8"
-                                  Margin="0,4,0,0"
-                                  IsEnabled="{Binding IsConfigEditable}"
-                                  Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
-                                  IsChecked="{Binding EnableNdi6Discovery, Mode=TwoWay}"/>
-                        <CheckBox Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2"
-                                  Content="Allow remote connect commands (allow_controlling)"
-                                  Foreground="#C8C8C8"
-                                  Margin="0,2,0,0"
-                                  IsEnabled="{Binding IsConfigEditable}"
-                                  Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}"
-                                  IsChecked="{Binding AllowNdi6RemoteConnect, Mode=TwoWay}"/>
+                                Command="{Binding RefreshSourcesCommand}"
+                                Margin="8,0,0,0"
+                                ToolTip="Search the network for NDI sources">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72C;" Style="{StaticResource IconText}" FontSize="12" Margin="0,0,6,0"/>
+                                <TextBlock Text="Refresh"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
-                </TabItem>
-            </TabControl>
+                </Grid>
+
+                <!-- Advanced: NDI 6 discovery -->
+                <StackPanel Margin="0,12,0,0" Visibility="{Binding ShowNdi6Options, Converter={StaticResource BoolToVis}}">
+                    <ToggleButton x:Name="AdvancedToggle" Style="{StaticResource DisclosureToggle}" HorizontalAlignment="Left">
+                        <TextBlock Text="Advanced · NDI 6 discovery"/>
+                    </ToggleButton>
+                    <Border Margin="0,8,0,0"
+                            Padding="12"
+                            BorderBrush="{StaticResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Visibility="{Binding IsChecked, ElementName=AdvancedToggle, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Discovery Server" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Style="{StaticResource FieldTextBox}"
+                                     ToolTip="host:port, default port 5959. Needed for advertisers and remote connect commands"
+                                     Text="{Binding NdiDiscoveryServerUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <CheckBox Style="{StaticResource DarkCheckBox}"
+                                      Margin="0,10,0,0"
+                                      Content="Use NDI 6 discovery (advertiser and remote receivers)"
+                                      IsChecked="{Binding EnableNdi6Discovery, Mode=TwoWay}"/>
+                            <CheckBox Style="{StaticResource DarkCheckBox}"
+                                      Margin="0,8,0,0"
+                                      Content="Allow remote connect commands (allow_controlling)"
+                                      Visibility="{Binding IsReceiverMode, Converter={StaticResource BoolToVis}}"
+                                      IsChecked="{Binding AllowNdi6RemoteConnect, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
         </Border>
 
-        <!-- Chat log -->
-        <Border Grid.Row="2" Background="{StaticResource PanelBrush}" Margin="4,4,4,0" Padding="6,4" CornerRadius="4">
+        <!-- ===== Session bar (after start) ===== -->
+        <Border Grid.Row="1"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="12,8"
+                Visibility="{Binding IsStarted, Converter={StaticResource BoolToVis}}">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Text="Chat" Foreground="#E0E0E0" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                <ListBox x:Name="ChatLogList"
-                         Grid.Row="1"
-                         ItemsSource="{Binding ChatLines}"
-                         Background="#0A0A0A"
-                         BorderBrush="#333333"
-                         BorderThickness="1"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding DisplayText}"
-                                       Foreground="{Binding Foreground}"
-                                       FontFamily="Consolas"
-                                       FontSize="10"
-                                       TextWrapping="Wrap"
-                                       Padding="2,1"/>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </Grid>
-        </Border>
-
-        <!-- Compose + Send -->
-        <Border Grid.Row="3" Background="{StaticResource PanelBrush}" Margin="4,4,4,0" Padding="6,4" CornerRadius="4">
-            <Grid VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="MessageTextBox"
-                         Grid.Column="0"
-                         Text="{Binding MessageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="@recipient for directed message; Enter sends, Shift+Enter new line"
-                         Style="{StaticResource MessageFieldTextBox}"
-                         FontFamily="Consolas"
-                         PreviewKeyDown="MessageTextBox_OnPreviewKeyDown"/>
-                <Button Grid.Column="1"
-                        Content="Send"
-                        MinWidth="72"
-                        Command="{Binding SendCommand}"
-                        Style="{StaticResource ActionButton}"
-                        Margin="{StaticResource FormColumnGap}"/>
+                <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                    <Border Style="{StaticResource Pill}" Margin="0,2,6,2">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" Fill="{Binding ConnectionIndicatorBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock FontSize="12" VerticalAlignment="Center">
+                                <Run Text="{Binding ModeLabel, Mode=OneWay}"/><Run Text=" · " Foreground="{StaticResource TextMutedBrush}"/><Run Text="{Binding ConnectionStateText, Mode=OneWay}"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Pill}" Margin="0,2,6,2" ToolTip="Participant ID">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE77B;" Style="{StaticResource IconText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding ParticipantId}" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Pill}" Margin="0,2,6,2" ToolTip="Session">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8BD;" Style="{StaticResource IconText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding SessionId}" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Pill}" Margin="0,2,6,2" ToolTip="NDI source">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEC05;" Style="{StaticResource IconText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding ConnectionTargetLabel}" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="260"/>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Remote receivers (sender + NDI 6) -->
+                    <Grid Visibility="{Binding ShowRemoteReceiverPanel, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0">
+                        <ToggleButton x:Name="RemoteReceiversToggle"
+                                      Style="{StaticResource ActionButton}"
+                                      IsEnabled="{Binding EnableNdi6Discovery}"
+                                      ToolTip="Point remote NDI receivers at this hub">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE716;" Style="{StaticResource IconText}" FontSize="12" Margin="0,0,6,0"/>
+                                <TextBlock Text="Remote receivers"/>
+                                <TextBlock Text="{Binding RemoteReceivers.Count}" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0"/>
+                            </StackPanel>
+                        </ToggleButton>
+                        <Popup IsOpen="{Binding IsChecked, ElementName=RemoteReceiversToggle, Mode=TwoWay}"
+                               PlacementTarget="{Binding ElementName=RemoteReceiversToggle}"
+                               Placement="Bottom"
+                               HorizontalOffset="-120"
+                               VerticalOffset="6"
+                               StaysOpen="False"
+                               AllowsTransparency="True"
+                               PopupAnimation="Fade">
+                            <Border Background="{StaticResource PanelBrush}"
+                                    BorderBrush="{StaticResource BorderStrongBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12"
+                                    Width="320">
+                                <StackPanel>
+                                    <TextBlock Text="Remote receivers on the Discovery Server" Style="{StaticResource LabelStyle}"/>
+                                    <ComboBox Style="{StaticResource FieldComboBox}"
+                                              ItemsSource="{Binding RemoteReceivers}"
+                                              SelectedItem="{Binding SelectedRemoteReceiver, Mode=TwoWay}"
+                                              DisplayMemberPath="DisplayName"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                        <Button Content="Refresh" Style="{StaticResource ActionButton}" Command="{Binding RefreshRemoteReceiversCommand}"/>
+                                        <Button Content="Connect to this hub"
+                                                Style="{StaticResource PrimaryButton}"
+                                                Command="{Binding RemoteConnectCommand}"
+                                                Margin="8,0,0,0"
+                                                ToolTip="NDIlib_recv_listener_send_connect: point the selected receiver at this hub"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <Button Style="{StaticResource ActionButton}" Command="{Binding StartCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE71A;" Style="{StaticResource IconText}" FontSize="11" Margin="0,0,7,0"/>
+                            <TextBlock Text="{Binding StartButtonLabel}"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
 
-        <!-- Diagnostics -->
-        <Border Grid.Row="4" Background="{StaticResource PanelBrush}" Margin="4,4,4,4" Padding="6,4" CornerRadius="4">
+        <!-- ===== Chat ===== -->
+        <Grid Grid.Row="2" Background="{StaticResource ChatSurfaceBrush}">
+            <ListBox x:Name="ChatLogList"
+                     ItemsSource="{Binding ChatLines}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Padding="0,4,0,12"
+                     ItemContainerStyle="{StaticResource ChatListItem}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     VirtualizingPanel.ScrollUnit="Pixel">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="16,0,16,0">
+                            <TextBlock Text="{Binding DateHeader}"
+                                       Visibility="{Binding DateHeader, Converter={StaticResource NullToCollapsed}}"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       FontSize="11"
+                                       Margin="0,14,0,4"/>
+                            <StackPanel x:Name="Msg" HorizontalAlignment="Left" Margin="0,10,0,0" MaxWidth="600">
+                                <!-- meta line -->
+                                <StackPanel x:Name="Meta"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Left"
+                                            Margin="2,0,2,3"
+                                            Visibility="{Binding ShowMeta, Converter={StaticResource BoolToVis}}"
+                                            TextElement.FontSize="11"
+                                            TextElement.Foreground="{StaticResource TextSecondaryBrush}">
+                                    <TextBlock x:Name="Sender" Text="{Binding SenderId}" Foreground="{Binding SenderBrush}" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding ToText}" Visibility="{Binding ToText, Converter={StaticResource NullToCollapsed}}" Margin="0,0,6,0" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding TimeText}" ToolTip="{Binding FullTimestamp}"/>
+                                    <Border Visibility="{Binding PriorityLabel, Converter={StaticResource NullToCollapsed}}"
+                                            BorderBrush="{Binding PriorityBrush}" BorderThickness="1" CornerRadius="3"
+                                            Padding="5,0" Margin="6,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding PriorityLabel}" Foreground="{Binding PriorityBrush}" FontSize="10" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding TypeLabel, StringFormat='&lt;{0}&gt;'}" Visibility="{Binding TypeLabel, Converter={StaticResource NullToCollapsed}}" Margin="6,0,0,0" FontStyle="Italic"/>
+                                    <TextBlock x:Name="PendingText" Text="Sending…" Margin="6,0,0,0" FontStyle="Italic" Visibility="Collapsed"/>
+                                </StackPanel>
+                                <!-- bubble -->
+                                <Border x:Name="Bubble"
+                                        HorizontalAlignment="Left"
+                                        Background="{StaticResource BubbleBrush}"
+                                        TextElement.Foreground="{StaticResource TextPrimaryBrush}"
+                                        BorderBrush="{Binding PriorityBrush}"
+                                        BorderThickness="0"
+                                        CornerRadius="10"
+                                        Padding="12,7"
+                                        ToolTip="{Binding FullTimestamp}">
+                                    <Border.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Copy text" Click="CopyMessageText_OnClick"/>
+                                            <MenuItem Header="Copy line" Click="CopyMessageLine_OnClick"/>
+                                        </ContextMenu>
+                                    </Border.ContextMenu>
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" LineHeight="19"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                <Setter TargetName="Msg" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Meta" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Bubble" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Bubble" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Bubble" Property="TextElement.Foreground" Value="White"/>
+                                <Setter TargetName="Sender" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsContinuation}" Value="True">
+                                <Setter TargetName="Msg" Property="Margin" Value="0,3,0,0"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                <Setter TargetName="Bubble" Property="BorderThickness" Value="1.5"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsPending}" Value="True">
+                                <Setter TargetName="Bubble" Property="Opacity" Value="0.55"/>
+                                <Setter TargetName="PendingText" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Empty state -->
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        MaxWidth="360"
+                        IsHitTestVisible="False"
+                        Visibility="{Binding HasChatLines, Converter={StaticResource InverseBoolToVis}}">
+                <TextBlock Text="&#xE8BD;" Style="{StaticResource IconText}" FontSize="28"
+                           Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock Text="{Binding EmptyChatTitle}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center"
+                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBlock Text="{Binding EmptyChatHint}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
+                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ===== Compose ===== -->
+        <Border Grid.Row="3"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="12,10">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <Grid Grid.Row="0" Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0"
-                               Text="Diagnostics"
-                               Foreground="#E0E0E0"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center"/>
-                    <CheckBox Grid.Column="1"
-                              Content="Debug log"
-                              IsChecked="{Binding EnableDebugLogging, Mode=TwoWay}"
-                              Foreground="#B0B0B0"
-                              Margin="12,0,0,0"
-                              VerticalAlignment="Center"/>
-                    <Button Grid.Column="2"
-                            Content="Copy"
-                            Command="{Binding CopyDiagnosticsCommand}"
-                            Style="{StaticResource ActionButton}"
-                            MinWidth="64"
-                            Margin="{StaticResource FormColumnGap}"/>
-                    <Button Grid.Column="3"
-                            Content="Clear"
-                            Command="{Binding ClearDiagnosticsCommand}"
-                            Style="{StaticResource ActionButton}"
-                            MinWidth="64"
-                            Margin="{StaticResource FormColumnGap}"/>
-                    <TextBlock Grid.Column="4"
-                               Text="{Binding AboutText}"
-                               Foreground="#666666"
-                               FontSize="9"
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0">
+                    <TextBox x:Name="MessageTextBox"
+                             Style="{StaticResource FieldTextBox}"
+                             MinHeight="36"
+                             MaxHeight="120"
+                             Padding="10,6"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             IsEnabled="{Binding IsStarted}"
+                             ToolTip="Enter sends, Shift+Enter adds a new line. @name sends a direct message"
+                             Text="{Binding MessageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             PreviewKeyDown="MessageTextBox_OnPreviewKeyDown"/>
+                    <TextBlock Text="{Binding ComposePlaceholder}"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Margin="13,0,0,0"
                                VerticalAlignment="Center"
-                               Margin="8,0,0,0"/>
+                               IsHitTestVisible="False"
+                               TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding MessageText, Converter={StaticResource EmptyToVisible}}"/>
                 </Grid>
-                <ListBox x:Name="DiagnosticsList"
-                         Grid.Row="1"
-                         MinHeight="72"
-                         ItemsSource="{Binding Diagnostics}"
-                         Background="#0A0A0A"
-                         Foreground="#88CC88"
-                         FontFamily="Consolas"
-                         FontSize="9"
-                         BorderBrush="#333333"
-                         BorderThickness="1"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                <ComboBox Grid.Column="1"
+                          Style="{StaticResource FieldComboBox}"
+                          Height="36"
+                          Width="108"
+                          Margin="8,0,0,0"
+                          VerticalAlignment="Bottom"
+                          ToolTip="Message priority (resets to normal after sending)"
+                          IsEnabled="{Binding IsStarted}"
+                          ItemsSource="{Binding Priorities}"
+                          SelectedItem="{Binding SelectedPriority, Mode=TwoWay}"/>
+                <Button Grid.Column="2"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding SendCommand}"
+                        Height="36"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Bottom"
+                        ToolTip="Send (Enter)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE724;" Style="{StaticResource IconText}" FontSize="12" Margin="0,0,8,0"/>
+                        <TextBlock Text="Send"/>
+                    </StackPanel>
+                </Button>
             </Grid>
         </Border>
+
+        <!-- ===== Diagnostics bar ===== -->
+        <Border Grid.Row="4"
+                Background="{StaticResource WindowBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="12,3">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ToggleButton Grid.Column="0"
+                              Style="{StaticResource DisclosureToggle}"
+                              IsChecked="{Binding IsDiagnosticsExpanded, Mode=TwoWay}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Diagnostics" VerticalAlignment="Center"/>
+                        <Border Background="{StaticResource PillBrush}" CornerRadius="8" Padding="6,0" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DiagnosticsCountText}" FontSize="11"/>
+                        </Border>
+                    </StackPanel>
+                </ToggleButton>
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Margin="16,0,0,0"
+                            Visibility="{Binding IsDiagnosticsExpanded, Converter={StaticResource BoolToVis}}">
+                    <CheckBox Style="{StaticResource DarkCheckBox}"
+                              Content="Debug log"
+                              Foreground="{StaticResource TextSecondaryBrush}"
+                              VerticalAlignment="Center"
+                              IsChecked="{Binding EnableDebugLogging, Mode=TwoWay}"/>
+                    <Button Style="{StaticResource GhostButton}" Command="{Binding CopyDiagnosticsCommand}" Margin="12,0,0,0" ToolTip="Copy log to clipboard">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8C8;" Style="{StaticResource IconText}" FontSize="11" Margin="0,0,6,0"/>
+                            <TextBlock Text="Copy"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GhostButton}" Command="{Binding ClearDiagnosticsCommand}" Margin="4,0,0,0" ToolTip="Clear log">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74D;" Style="{StaticResource IconText}" FontSize="11" Margin="0,0,6,0"/>
+                            <TextBlock Text="Clear"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <TextBlock Grid.Column="3"
+                           Text="{Binding VersionText}"
+                           ToolTip="{Binding AboutText}"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           FontSize="11"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- ===== Diagnostics log ===== -->
+        <ListBox x:Name="DiagnosticsList"
+                 Grid.Row="5"
+                 Height="130"
+                 Visibility="{Binding IsDiagnosticsExpanded, Converter={StaticResource BoolToVis}}"
+                 ItemsSource="{Binding Diagnostics}"
+                 ItemContainerStyle="{StaticResource PlainListItem}"
+                 Background="#0E0E11"
+                 BorderBrush="{StaticResource BorderBrush}"
+                 BorderThickness="0,1,0,0"
+                 Padding="6,4"
+                 FontFamily="{StaticResource MonoFont}"
+                 FontSize="11"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </Grid>
 </Window>

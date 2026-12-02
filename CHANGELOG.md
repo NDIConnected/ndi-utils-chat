@@ -4,6 +4,20 @@ All notable changes to NDI Chat / CHAT over NDI are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- Redesigned desktop UI (dark theme, NDI blue accent): chat bubbles with sender, recipient, time and priority badges; own messages aligned right; consecutive messages grouped; day separators; empty state.
+- Single setup form with a Sender/Receiver mode switch replaces the duplicated tabs; NDI 6 discovery options moved to a collapsible "Advanced" section.
+- After Start the setup collapses into a compact session bar (status, participant, session, source); remote receivers moved into a popup.
+- Diagnostics log is collapsible and hidden by default.
+- Compose box with placeholder and per-message priority selector (resets to normal after sending).
+- Maximize/restore button, double-click title bar to maximize, maximized window respects the taskbar.
+- Theme styles moved to `NDI-Chat/Themes/Dark.xaml`.
+
+### Fixed
+- Switching from Sender to Receiver no longer overwrites the saved Receiver profile with the Sender's values.
+
 ## [1.2.1] — 2026-07
 
 ### Added
