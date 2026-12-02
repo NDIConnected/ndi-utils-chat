@@ -42,6 +42,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private string? _pendingSourceName;
     private string? _pendingSourceUrl;
     private bool _applyingSettings;
+    private string _selectedPriority = "normal";
+    private bool _isDiagnosticsExpanded;
 
     public ObservableCollection<NdiSource> Sources { get; } = new();
     public ObservableCollection<ChatLineViewModel> ChatLines { get; } = new();
@@ -67,10 +69,78 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         RemoteConnectCommand = new RelayCommand(_ => SendRemoteConnect(), _ => CanSendRemoteConnect());
         CopyDiagnosticsCommand = new RelayCommand(_ => CopyDiagnostics(), _ => Diagnostics.Count > 0);
         ClearDiagnosticsCommand = new RelayCommand(_ => ClearDiagnostics(), _ => Diagnostics.Count > 0);
+        ChatLines.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasChatLines));
+        Diagnostics.CollectionChanged += (_, _) => OnPropertyChanged(nameof(DiagnosticsCountText));
         ApplySettings();
         RefreshSources();
         LogNdiRuntimeInfo();
     }
+
+    public IReadOnlyList<string> Priorities { get; } = ["low", "normal", "high", "critical"];
+
+    public string SelectedPriority
+    {
+        get => _selectedPriority;
+        set => SetField(ref _selectedPriority, string.IsNullOrWhiteSpace(value) ? "normal" : value);
+    }
+
+    public bool IsSenderModeChecked
+    {
+        get => _selectedMode == AppMode.Sender;
+        set
+        {
+            if (value && !_isStarted)
+            {
+                SelectedMode = AppMode.Sender;
+            }
+        }
+    }
+
+    public bool IsReceiverModeChecked
+    {
+        get => _selectedMode == AppMode.Receiver;
+        set
+        {
+            if (value && !_isStarted)
+            {
+                SelectedMode = AppMode.Receiver;
+            }
+        }
+    }
+
+    public bool IsDiagnosticsExpanded
+    {
+        get => _isDiagnosticsExpanded;
+        set => SetField(ref _isDiagnosticsExpanded, value);
+    }
+
+    public string DiagnosticsCountText => Diagnostics.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public bool HasChatLines => ChatLines.Count > 0;
+
+    public string EmptyChatTitle => IsStarted ? "No messages yet" : "Not connected";
+
+    public string EmptyChatHint => IsStarted
+        ? $"Send the first message to session \"{SessionId}\". Use @name for a direct message."
+        : IsReceiverMode
+            ? "Pick an NDI source above and connect to join the chat."
+            : "Set your participant ID and start the hub to open the chat.";
+
+    public string ComposePlaceholder => IsStarted
+        ? "Write a message. Use @name to send it to one participant"
+        : "Start a session to send messages";
+
+    public string ConnectionTargetLabel => IsReceiverMode
+        ? (SelectedSource?.Name ?? "No source")
+        : (string.IsNullOrWhiteSpace(NdiSourceName) ? ParticipantId : NdiSourceName);
+
+    public string ConnectionStateText => !IsStarted
+        ? "Idle"
+        : IsConnectionHealthy
+            ? (IsReceiverMode ? "Connected" : "On air")
+            : "Source lost";
+
+    public string VersionText => $"v{AppInfo.Version} · NDI SDK {NdiSdkVersionLabel}";
 
     public int SelectedTabIndex
     {
@@ -218,6 +288,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
             _settings = AppSettings.Load(ProfileNameForMode(value));
             OnPropertyChanged(nameof(IsReceiverMode));
+            OnPropertyChanged(nameof(IsSenderModeChecked));
+            OnPropertyChanged(nameof(IsReceiverModeChecked));
+            OnPropertyChanged(nameof(ShowRemoteReceiverPanel));
+            OnPropertyChanged(nameof(ConnectionTargetLabel));
+            OnPropertyChanged(nameof(EmptyChatHint));
             OnPropertyChanged(nameof(ShowNdiSourceNameField));
             OnPropertyChanged(nameof(SelectedTabIndex));
             OnPropertyChanged(nameof(StatusLine));
@@ -225,13 +300,24 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(ModeLabel));
             OnPropertyChanged(nameof(IsConfigEditable));
             NotifyTabAvailability();
-            if (value == AppMode.Sender)
+
+            // Defaults only; must not be persisted, or they would overwrite the profile
+            // that ApplySettings() is about to load.
+            _applyingSettings = true;
+            try
             {
-                ParticipantId = "hub";
+                if (value == AppMode.Sender)
+                {
+                    ParticipantId = "hub";
+                }
+                else if (ParticipantId == "hub")
+                {
+                    ParticipantId = "client_A";
+                }
             }
-            else if (ParticipantId == "hub")
+            finally
             {
-                ParticipantId = "client_A";
+                _applyingSettings = false;
             }
 
             ApplySettings();
@@ -269,6 +355,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             if (SetField(ref _ndiSourceName, value))
             {
+                OnPropertyChanged(nameof(ConnectionTargetLabel));
                 PersistSettings();
             }
         }
@@ -281,6 +368,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             if (SetField(ref _sessionId, value))
             {
+                OnPropertyChanged(nameof(EmptyChatHint));
                 PersistSettings();
                 ReloadChatHistory();
             }
@@ -310,6 +398,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 OnPropertyChanged(nameof(StartButtonLabel));
                 OnPropertyChanged(nameof(IsConfigEditable));
                 OnPropertyChanged(nameof(ConnectionIndicatorBrush));
+                OnPropertyChanged(nameof(ConnectionStateText));
+                OnPropertyChanged(nameof(ConnectionTargetLabel));
+                OnPropertyChanged(nameof(EmptyChatTitle));
+                OnPropertyChanged(nameof(EmptyChatHint));
+                OnPropertyChanged(nameof(ComposePlaceholder));
                 NotifyTabAvailability();
                 RaiseCanExecuteChanged();
             }
@@ -323,6 +416,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             if (SetField(ref _selectedSource, value))
             {
+                OnPropertyChanged(nameof(ConnectionTargetLabel));
                 RaiseCanExecuteChanged();
                 PersistSettings();
             }
@@ -561,7 +655,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             Text = cleanText,
             Lang = "en",
             Format = "plain",
-            Priority = "normal",
+            Priority = SelectedPriority,
             To = toList,
             TimestampUtc = DateTime.UtcNow
         };
@@ -594,6 +688,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
             AddChatLine(message, pending: IsReceiverMode);
             MessageText = string.Empty;
+            SelectedPriority = "normal";
         }
 
         return sent;
@@ -635,7 +730,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void AddChatLine(ChatMessage message, bool pending)
     {
-        RunOnUi(() => ChatLines.Add(new ChatLineViewModel(message, pending)));
+        var isOwn = string.Equals(message.SenderId, ParticipantId, StringComparison.OrdinalIgnoreCase);
+        RunOnUi(() =>
+        {
+            var previous = ChatLines.Count > 0 ? ChatLines[^1] : null;
+            ChatLines.Add(new ChatLineViewModel(message, pending, isOwn, previous));
+        });
         if (!pending)
         {
             _history.Append(SessionId, message);
@@ -655,7 +755,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 if (ChatLines[i].MessageId == messageId && ChatLines[i].IsPending)
                 {
-                    ChatLines[i] = new ChatLineViewModel(message, pending: false);
+                    var previous = i > 0 ? ChatLines[i - 1] : null;
+                    ChatLines[i] = ChatLines[i].AsConfirmed(message, previous);
                     break;
                 }
             }
@@ -730,6 +831,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             {
                 OnPropertyChanged(nameof(StatusLine));
                 OnPropertyChanged(nameof(ConnectionIndicatorBrush));
+                OnPropertyChanged(nameof(ConnectionStateText));
             }
         }
     }
