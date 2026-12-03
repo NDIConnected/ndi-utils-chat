@@ -4,6 +4,14 @@ All notable changes to NDI Chat / CHAT over NDI are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.1] — 2026-12
+
+### Added
+- "Clear chat" button in the title bar: after confirmation, removes the current session's messages from the window and moves its local history file to the Recycle Bin (other participants keep theirs).
+
+### Fixed
+- Footer showed "NDI SDK NDI SDK WIN64 …"; it now shows just the SDK version number.
+
 ## [1.3.0] — 2026-12
 
 ### Changed

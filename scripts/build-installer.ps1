@@ -55,7 +55,7 @@ Write-Host "=== Compiling installer ==="
 Push-Location $appDir
 try {
     & $iscc "installer.iss"
-    $setup = Join-Path $appDir "NDI-CHAT-Setup-1.3.exe"
+    $setup = Join-Path $appDir "NDI-CHAT-Setup-1.3.1.exe"
     if (Test-Path $setup) {
         Write-Host "Installer created: $setup"
     }

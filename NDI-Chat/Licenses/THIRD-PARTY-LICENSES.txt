@@ -101,7 +101,7 @@ copyright holders directly.
 
 ================================================================================
 
-This document applies to NDI Chat v1.3.0
+This document applies to NDI Chat v1.3.1
 Last updated: July 2026
 
 Copyright (c) 2026 Vizrt NDI AB

@@ -102,6 +102,28 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ClearChatButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.ClearChatCommand.CanExecute(null))
+        {
+            return;
+        }
+
+        var answer = MessageBox.Show(
+            this,
+            $"Delete all messages of session \"{_viewModel.SessionId}\" from this computer?\n\n" +
+            "Other participants keep their copy. The history file goes to the Recycle Bin.",
+            "Clear chat",
+            MessageBoxButton.OKCancel,
+            MessageBoxImage.Warning,
+            MessageBoxResult.Cancel);
+
+        if (answer == MessageBoxResult.OK)
+        {
+            _viewModel.ClearChatCommand.Execute(null);
+        }
+    }
+
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);

@@ -21,7 +21,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly ChatMetadataSerializer _serializer = new();
     private readonly MessageDeduplicator _deduplicator = new();
-    private readonly ChatHistoryStore _history = new();
+    private readonly ChatHistoryStore _history = new(deleteFile: RecycleBin.DeleteFile);
     private readonly GlobalAppSettings _global = GlobalAppSettings.Load();
     private readonly HashSet<string> _pendingOwnMessageIds = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, ChatMessage> _pendingMessages = new(StringComparer.OrdinalIgnoreCase);
@@ -57,6 +57,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand RemoteConnectCommand { get; }
     public ICommand CopyDiagnosticsCommand { get; }
     public ICommand ClearDiagnosticsCommand { get; }
+    public ICommand ClearChatCommand { get; }
 
     public MainViewModel()
     {
@@ -69,7 +70,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         RemoteConnectCommand = new RelayCommand(_ => SendRemoteConnect(), _ => CanSendRemoteConnect());
         CopyDiagnosticsCommand = new RelayCommand(_ => CopyDiagnostics(), _ => Diagnostics.Count > 0);
         ClearDiagnosticsCommand = new RelayCommand(_ => ClearDiagnostics(), _ => Diagnostics.Count > 0);
-        ChatLines.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasChatLines));
+        ClearChatCommand = new RelayCommand(_ => ClearChat(), _ => HasChatLines);
+        ChatLines.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(HasChatLines));
+            (ClearChatCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        };
         Diagnostics.CollectionChanged += (_, _) => OnPropertyChanged(nameof(DiagnosticsCountText));
         ApplySettings();
         RefreshSources();
@@ -140,7 +146,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             ? (IsReceiverMode ? "Connected" : "On air")
             : "Source lost";
 
-    public string VersionText => $"v{AppInfo.Version} · NDI SDK {NdiSdkVersionLabel}";
+    public string VersionText => $"v{AppInfo.Version} · NDI SDK {ShortSdkVersion(NdiSdkVersionLabel)}";
+
+    // The runtime reports e.g. "NDI SDK WIN64 16:09:44 Nov 17 2026 6.4.0.2": keep just the version number.
+    private static string ShortSdkVersion(string label)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(label, @"\d+(\.\d+){2,}\s*$");
+        return match.Success
+            ? match.Value.Trim()
+            : label.Replace("NDI SDK", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+    }
 
     public int SelectedTabIndex
     {
@@ -876,6 +891,25 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         var text = string.Join(Environment.NewLine, Diagnostics);
         RunOnUi(() => Clipboard.SetText(text));
+    }
+
+    /// <summary>
+    /// Removes the current session's messages from this window and from the local history file.
+    /// Other participants keep their copy; message IDs stay in the deduplicator so cleared
+    /// messages are not shown again if the hub repeats them.
+    /// </summary>
+    private void ClearChat()
+    {
+        var count = ChatLines.Count;
+        RunOnUi(ChatLines.Clear);
+        if (_history.Clear(SessionId))
+        {
+            Log($"Chat cleared for session '{SessionId}' ({count} messages). The history file was moved to the Recycle Bin.", debug: false);
+        }
+        else
+        {
+            Log($"Chat cleared on screen, but the history file for session '{SessionId}' could not be deleted.", debug: false);
+        }
     }
 
     private void ClearDiagnostics()
