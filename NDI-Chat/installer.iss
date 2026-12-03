@@ -1,4 +1,4 @@
-#define MyAppVersion "1.3.0"
+#define MyAppVersion "1.3.1"
 
 [Setup]
 AppId={{8F3C2A1B-9D4E-4F6A-B2C1-NDICHAT120}
@@ -11,7 +11,7 @@ DefaultGroupName=NDI Chat
 DisableDirPage=no
 DisableProgramGroupPage=no
 OutputDir=.
-OutputBaseFilename=NDI-CHAT-Setup-1.3
+OutputBaseFilename=NDI-CHAT-Setup-1.3.1
 SetupIconFile=Resources\ndi-chat.ico
 UninstallDisplayIcon={app}\NDI-Chat.exe
 LicenseFile=..\LICENSE
