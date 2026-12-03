@@ -44,6 +44,11 @@
                     <TextBlock Text="Chat" Foreground="White" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="&#xE74D;" Style="{StaticResource ChromeButton}" FontSize="13"
+                            Click="ClearChatButton_OnClick" ToolTip="Clear chat"
+                            Visibility="{Binding HasChatLines, Converter={StaticResource BoolToVis}}"/>
+                    <Border Width="1" Margin="4,9" Background="#4A4FD4"
+                            Visibility="{Binding HasChatLines, Converter={StaticResource BoolToVis}}"/>
                     <Button Content="&#xE921;" Style="{StaticResource ChromeButton}" Click="MinimizeButton_OnClick" ToolTip="Minimize"/>
                     <Button x:Name="MaxRestoreButton" Content="&#xE922;" Style="{StaticResource ChromeButton}" Click="MaxRestoreButton_OnClick" ToolTip="Maximize"/>
                     <Button Content="&#xE8BB;" Style="{StaticResource ChromeCloseButton}" Click="CloseButton_OnClick" ToolTip="Close"/>

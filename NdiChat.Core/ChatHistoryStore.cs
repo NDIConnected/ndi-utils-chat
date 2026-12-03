@@ -7,11 +7,17 @@ public sealed class ChatHistoryStore
 {
     private readonly string _directory;
     private readonly int _maxLines;
+    private readonly Action<string> _deleteFile;
 
-    public ChatHistoryStore(string? directory = null, int maxLines = 200)
+    /// <param name="deleteFile">
+    /// How <see cref="Clear"/> removes a history file. Defaults to a permanent delete;
+    /// the desktop app passes a Recycle Bin delete so a cleared chat can be restored.
+    /// </param>
+    public ChatHistoryStore(string? directory = null, int maxLines = 200, Action<string>? deleteFile = null)
     {
         _directory = directory ?? Path.Combine(AppDataPaths.Root, "history");
         _maxLines = maxLines;
+        _deleteFile = deleteFile ?? File.Delete;
     }
 
     public void Append(string sessionId, ChatMessage message)
@@ -68,6 +74,25 @@ public sealed class ChatHistoryStore
         catch
         {
             return Array.Empty<ChatMessage>();
+        }
+    }
+
+    /// <summary>Deletes the stored history for a session. Returns false if the file could not be removed.</summary>
+    public bool Clear(string sessionId)
+    {
+        try
+        {
+            var path = GetPath(sessionId);
+            if (File.Exists(path))
+            {
+                _deleteFile(path);
+            }
+
+            return !File.Exists(path);
+        }
+        catch
+        {
+            return false;
         }
     }
 
